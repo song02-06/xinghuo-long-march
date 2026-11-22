@@ -537,6 +537,10 @@ export function createEngine(options = {}) {
           }
         }
       }
+      // 推理类模型（如 deepseek-reasoner / flash）会把大量 token 花在 reasoning_content 上，
+      // content 可能整段为空。这里不能静默返回空让上层走固定兜底文案，否则玩家每次看到的
+      // 都是同一句话。content 为空时抛错，由调用方（chat 里的 catch）决定是否重试/兜底。
+      if (!full.trim()) throw new Error("模型流式返回空正文（可能是推理模型把 token 全用在思考上）");
       return full;
     } catch (err) {
       if (err && err.name === "AbortError") throw new Error("模型接口超时");
@@ -754,8 +758,27 @@ export function createEngine(options = {}) {
           onDelta
         );
       } catch (err) {
-        console.log(`[stream] 叙述失败，用兜底文案：${err.message}`);
-        body = result.ending ? fallbackEnding(result.ending) : fallbackNarration(result);
+        console.log(`[stream] 叙述失败：${err.message}`);
+        // 先做一次非流式重试（JSON 模式、明确要正文），避免直接落到固定兜底文案。
+        // 兜底文案是写死的，玩家每次看到同一句会以为是“回复重复/没反应”。
+        try {
+          const retryRaw = await complete(
+            [
+              { role: "system", content: buildNarratorPrompt({ prev, result, text, chunks, lastNarration }) },
+              { role: "user", content: text }
+            ],
+            { temperature: NARRATION_TEMPERATURE, maxTokens: 360 }
+          );
+          const parsed = extractJson(retryRaw);
+          body = clean(pick(parsed, "正文", "内容", "叙事", "故事", "回答"));
+          if (!body && retryRaw && !retryRaw.includes("{") && retryRaw.trim().length > 10) {
+            body = clean(retryRaw);
+          }
+          if (body) console.log(`[stream] 非流式重试成功，正文 ${[...body].length} 字`);
+        } catch (retryErr) {
+          console.log(`[stream] 非流式重试也失败：${retryErr.message}`);
+        }
+        if (!body) body = result.ending ? fallbackEnding(result.ending) : fallbackNarration(result);
       }
 
       body = clean(body);
