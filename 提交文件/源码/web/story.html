@@ -1,0 +1,3248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0c09" />
+<meta name="description" content="星火长征路 · 红小鬼的抉择 —— 沉浸式叙事体验" />
+<title>星火长征路 · 红小鬼的抉择</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0c09'/%3E%3Cpath d='M16 6c2 5 6 6 6 11a6 6 0 1 1-12 0c0-5 4-6 6-11z' fill='%23d9a441'/%3E%3C/svg%3E" />
+<script>if (/(^|[?&])from=home(&|$)/.test(location.search)) document.documentElement.classList.add("direct");</script>
+<style>
+  /* ============ 设计变量 ============ */
+  :root {
+    --ink: #0b0c09;
+    --ink-2: #12130e;
+    --ink-3: #1a1b14;
+    --paper: #e8e1ce;
+    --paper-dim: #b8b09b;
+    --paper-faint: #857e6b;
+    --amber: #d9a441;
+    --amber-dim: #8a6a2a;
+    --blood: #a3452f;
+    --sage: #7c8465;
+    --line: rgba(232, 225, 206, 0.12);
+    --line-soft: rgba(232, 225, 206, 0.07);
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+    --sans: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --bar: 5.5vh;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  body { overflow: hidden; }
+
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* 胶片颗粒：静态 SVG，无动画，几乎不耗性能 */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.55'/></svg>");
+  }
+
+  /* ============ 一、首页 ============ */
+  .hero {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+    background: #070806;
+    transition: opacity 1.1s var(--ease), transform 1.4s var(--ease), filter 1.1s var(--ease);
+  }
+
+  .hero.is-leaving {
+    opacity: 0;
+    transform: scale(1.035);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .hero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 32% 52%;
+    transform: scale(1.06);
+    will-change: transform;
+  }
+
+  .hero.is-live .hero__media img {
+    animation: heroBreath 42s ease-in-out infinite alternate;
+  }
+
+  @keyframes heroBreath {
+    from { transform: scale(1.06) translate3d(0, 0, 0); }
+    to   { transform: scale(1.14) translate3d(-1.4%, -0.8%, 0); }
+  }
+
+  .hero__vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 62% 45%, transparent 30%, rgba(4, 5, 4, 0.72) 100%),
+      linear-gradient(90deg, rgba(4, 5, 4, 0.12) 0%, rgba(4, 5, 4, 0.55) 62%, rgba(4, 5, 4, 0.82) 100%),
+      linear-gradient(0deg, rgba(4, 5, 4, 0.75) 0%, transparent 42%);
+  }
+
+  .hero__bars::before,
+  .hero__bars::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--bar);
+    background: #050604;
+    z-index: 2;
+  }
+  .hero__bars::before { top: 0; border-bottom: 1px solid rgba(232, 225, 206, 0.06); }
+  .hero__bars::after { bottom: 0; border-top: 1px solid rgba(232, 225, 206, 0.06); }
+
+  .hero__content {
+    position: absolute;
+    z-index: 3;
+    right: 8vw;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(520px, 84vw);
+    text-align: right;
+    animation: riseIn 1.6s var(--ease) both 0.25s;
+  }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(calc(-50% + 18px)); }
+    to   { opacity: 1; transform: translateY(-50%); }
+  }
+
+  .kicker {
+    margin: 0 0 20px;
+    font-size: 11px;
+    letter-spacing: 0.42em;
+    color: var(--amber);
+    text-transform: uppercase;
+    text-indent: 0.42em;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(38px, 5.6vw, 78px);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    line-height: 1.18;
+    color: #f0e8d3;
+    text-shadow: 0 2px 38px rgba(0, 0, 0, 0.65);
+  }
+
+  .hero .sub {
+    margin: 14px 0 0;
+    font-family: var(--serif);
+    font-size: clamp(15px, 1.6vw, 20px);
+    letter-spacing: 0.34em;
+    color: var(--paper-dim);
+    text-indent: 0.34em;
+  }
+
+  .hero .quote {
+    margin: 30px 0 0;
+    font-family: var(--serif);
+    font-size: 14px;
+    line-height: 2;
+    color: var(--paper-faint);
+    letter-spacing: 0.06em;
+  }
+
+  .enter {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 40px;
+    padding: 15px 30px;
+    border: 1px solid rgba(217, 164, 65, 0.5);
+    border-radius: 2px;
+    background: rgba(10, 11, 8, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: #edd9ae;
+    font-family: var(--serif);
+    font-size: 15px;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    transition: background 0.4s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+
+  .enter i {
+    font-style: normal;
+    font-size: 14px;
+    letter-spacing: 0;
+    text-indent: 0;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .enter:hover {
+    background: rgba(217, 164, 65, 0.12);
+    border-color: rgba(217, 164, 65, 0.85);
+    box-shadow: 0 0 44px rgba(217, 164, 65, 0.14);
+  }
+  .enter:hover i { transform: translateX(5px); }
+  .enter:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .enter[disabled] { opacity: 0.55; cursor: default; }
+
+  .hero .meta {
+    margin: 22px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: rgba(184, 176, 155, 0.62);
+  }
+
+  /* ============ 二、对话页 ============ */
+  .stage {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: var(--ink);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s var(--ease) 0.15s;
+  }
+
+  .stage.is-live { opacity: 1; visibility: visible; }
+
+  /* 从首页点进来：hero 不渲染，舞台接过黑幕淡入 */
+  .direct .hero { display: none; }
+  .direct .stage { animation: stageIn 1s var(--ease) both; }
+
+  @keyframes stageIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* 顶栏 */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 18px;
+    padding: 4px clamp(14px, 2.4vw, 28px);
+    min-height: 58px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(9, 10, 8, 0.9);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 5;
+  }
+
+  /* 体力/断粮/掉队的“状态解释”条：数值不是摆设，这里直接写后果 */
+  .statusline {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* 常驻退出入口：中途也能回封面，进度由 /api/state 保留 */
+  .backlink {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--paper-faint);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.25s var(--ease), border-color 0.25s var(--ease), background 0.25s var(--ease);
+  }
+  .backlink:hover {
+    color: var(--amber);
+    border-color: rgba(217, 164, 65, 0.42);
+    background: rgba(217, 164, 65, 0.06);
+  }
+  .backlink:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  .statechips {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .statechips::-webkit-scrollbar { display: none; }
+
+  .state {
+    flex: 0 0 auto;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--paper-faint);
+    white-space: nowrap;
+  }
+  .state--weak { color: var(--amber); border-color: rgba(217, 164, 65, 0.34); }
+  .state--hunger { color: #c98a6a; border-color: rgba(201, 138, 106, 0.34); }
+  .state--lag { color: var(--blood); border-color: rgba(163, 69, 47, 0.42); }
+  .state--fish { color: #9aacb0; border-color: rgba(154, 172, 176, 0.3); }
+  .state--warn { color: var(--blood); border-color: rgba(163, 69, 47, 0.5); }
+  .state--day { color: var(--paper-dim); border-color: rgba(217, 164, 65, 0.3); }
+  .state--judge { color: var(--amber); border-color: rgba(217, 164, 65, 0.5); }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand b {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.2em;
+    color: #efe5cc;
+    white-space: nowrap;
+  }
+
+  .brand span {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--paper-faint);
+    white-space: nowrap;
+  }
+
+  .act {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    color: var(--paper-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .meters {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 0 0 auto;
+  }
+
+  .hp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hp__label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--paper-faint);
+  }
+
+  .hp__track {
+    width: 76px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(232, 225, 206, 0.12);
+    overflow: hidden;
+  }
+
+  .hp__fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+    transition: width 0.9s var(--ease), background 0.6s var(--ease);
+  }
+  .hp__fill.is-low { background: linear-gradient(90deg, #6b2a1f, var(--blood)); }
+
+  .food {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--paper-faint);
+  }
+
+  .food i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2e3026;
+    box-shadow: inset 0 0 0 1px rgba(232, 225, 206, 0.16);
+    transition: background 0.5s var(--ease);
+  }
+  .food i.on { background: #bb9a52; box-shadow: 0 0 7px rgba(187, 154, 82, 0.5); }
+
+  /* 鱼获：比干粮冷一档的银灰色，和“粮食”区分开 */
+  .fish i.on { background: #9aacb0; box-shadow: 0 0 7px rgba(154, 172, 176, 0.45); }
+
+  /* 声音 */
+  .sound {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+  }
+
+  .sound__btn {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--paper-dim);
+    transition: color 0.3s var(--ease), border-color 0.3s var(--ease), background 0.3s var(--ease);
+  }
+  .sound__btn:hover { color: var(--amber); border-color: rgba(217, 164, 65, 0.45); }
+  .sound__btn svg { width: 14px; height: 14px; }
+  .sound__btn .wave { opacity: 0; transition: opacity 0.3s; }
+  .sound__btn.is-off .wave { opacity: 1; }
+
+  .sound__vol {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 64px;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(232, 225, 206, 0.16);
+    outline: none;
+    cursor: pointer;
+  }
+  .sound__vol::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px rgba(217, 164, 65, 0.5);
+  }
+  .sound__vol::-moz-range-thumb {
+    width: 10px; height: 10px; border: 0; border-radius: 50%;
+    background: var(--amber);
+  }
+
+  /* 画面铺满整块，对话浮在它上面（透明） */
+  .split {
+    position: relative;
+    display: block;
+    min-height: 0;
+  }
+
+  /* ---- 对话面板：半透明玻璃，浮在画面上 ---- */
+  .chat {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: clamp(360px, 42%, 640px);
+    margin-right: auto;
+    min-height: 0;
+    min-width: 0;
+    /* 底色留一点墨，保证字压在亮水彩上也读得清 */
+    background-color: rgba(11, 12, 9, 0.22);
+    background-image: linear-gradient(270deg,
+      rgba(11, 12, 9, 0) 0%,
+      rgba(11, 12, 9, 0.40) 9%,
+      rgba(11, 12, 9, 0.72) 26%,
+      rgba(11, 12, 9, 0.86) 55%,
+      rgba(11, 12, 9, 0.93) 100%);
+  }
+
+  /* 消息滚到顶栏下面时缓缓隐去，不是被硬切 */
+  .chat::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 46px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+    background: linear-gradient(180deg, rgba(14, 15, 11, 0.94) 0%, rgba(14, 15, 11, 0) 100%);
+  }
+
+  /* 只有已经滚起来才需要这层淡出，否则会把第一条消息压灰 */
+  .chat.is-scrolled::before { opacity: 1; }
+
+  .chat__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: clamp(20px, 3vh, 34px) clamp(18px, 2.2vw, 30px) 12px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(232, 225, 206, 0.18) transparent;
+  }
+  .chat__scroll::-webkit-scrollbar { width: 5px; }
+  .chat__scroll::-webkit-scrollbar-thumb { background: rgba(232, 225, 206, 0.16); border-radius: 99px; }
+
+  .thread {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .msg { animation: msgIn 0.7s var(--ease) both; }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .msg--narr {
+    font-family: var(--serif);
+    font-size: 15.5px;
+    line-height: 2;
+    color: #c3bba4;
+    letter-spacing: 0.02em;
+    padding-left: 13px;
+    border-left: 1px solid rgba(217, 164, 65, 0.38);
+    white-space: pre-line;
+  }
+
+  .msg--line { display: flex; flex-direction: column; gap: 7px; }
+
+  .msg--line .who {
+    font-size: 10.5px;
+    letter-spacing: 0.24em;
+    color: var(--amber);
+    opacity: 0.9;
+  }
+
+  .msg--line .txt {
+    font-family: var(--serif);
+    font-size: 16.5px;
+    line-height: 1.95;
+    color: #ece3cd;
+    letter-spacing: 0.015em;
+  }
+
+  .msg--weak .txt {
+    color: #b9b2a0;
+    font-style: normal;
+    letter-spacing: 0.12em;
+  }
+
+  /* 文字压在画面上，加一层极淡的外发光保证可读性 */
+  .msg--narr,
+  .msg--line .txt,
+  .msg--status {
+    text-shadow: 0 1px 16px rgba(0, 0, 0, 0.6);
+  }
+
+  .msg--you {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .msg--you .bubble {
+    max-width: 88%;
+    padding: 10px 15px;
+    border-radius: 14px 14px 3px 14px;
+    border: 1px solid rgba(217, 164, 65, 0.22);
+    background: rgba(217, 164, 65, 0.09);
+    color: #f0e6cd;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .msg--status {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+    opacity: 0.85;
+  }
+
+  /* 日结卡：每天结束时把“行军 / 断粮 / 夜雨 / 掉队”摊开给玩家看 */
+  .msg--day {
+    border: 1px solid rgba(217, 164, 65, 0.22);
+    border-radius: 6px;
+    padding: 11px 14px;
+    background: linear-gradient(180deg, rgba(217, 164, 65, 0.055), rgba(217, 164, 65, 0.012));
+  }
+
+  .day__no {
+    display: block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    color: var(--amber);
+  }
+
+  .day__rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 7px;
+  }
+
+  .day__row {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--paper-faint);
+  }
+  .day__row b {
+    margin-left: 2px;
+    font-weight: 400;
+    color: var(--blood);
+  }
+  .day__row.is-good b { color: #93ac6d; }
+
+  /* Agent 判定轨迹：默认折叠，只占一行，展开后是“路由→召回→工具→校验” */
+  .msg--trace {
+    border-top: 1px solid var(--line-soft);
+    padding-top: 8px;
+  }
+  .msg--trace details { font-family: var(--mono); }
+  .msg--trace summary {
+    cursor: pointer;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: var(--paper-faint);
+    list-style: none;
+  }
+  .msg--trace summary::-webkit-details-marker { display: none; }
+  .msg--trace summary::before { content: "▸ "; color: var(--amber-dim); }
+  .msg--trace details[open] summary::before { content: "▾ "; }
+
+  .trace__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 7px;
+  }
+  .trace__row {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.6;
+    color: var(--paper-faint);
+  }
+  .trace__row b {
+    display: inline-block;
+    min-width: 28px;
+    margin-right: 6px;
+    color: var(--amber-dim);
+    font-weight: 400;
+  }
+  .trace__row span { color: var(--paper-dim); }
+  .trace__row.is-warn,
+  .trace__row.is-warn span { color: #c98a6a; }
+
+  /* ---- 首次进入的玩法提示：不弹模态、不挡选项，点“开始”后不再出现 ---- */
+  .guide {
+    max-width: 560px;
+    margin: 0 auto 10px;
+    padding: 11px 13px 12px;
+    border: 1px solid rgba(217, 164, 65, 0.26);
+    border-left: 2px solid var(--amber);
+    border-radius: 4px;
+    background: rgba(217, 164, 65, 0.055);
+    animation: guideIn 0.45s var(--ease) both;
+  }
+  .guide[hidden] { display: none; }
+  .guide.is-out { animation: guideOut 0.28s var(--ease) forwards; }
+
+  @keyframes guideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes guideOut {
+    to { opacity: 0; transform: translateY(4px); }
+  }
+
+  .guide__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  .guide__step {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--amber);
+  }
+  .guide__skip {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--paper-faint);
+  }
+  .guide__skip:hover { color: var(--paper-dim); }
+  .guide__title {
+    margin: 0 0 4px;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: #efe5cc;
+  }
+  .guide__text {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.75;
+    color: var(--paper-dim);
+  }
+  .guide__text b {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--amber);
+  }
+  .guide__acts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 9px;
+  }
+  .guide__dots { display: flex; gap: 5px; }
+  .guide__dots i {
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(232, 225, 206, 0.16);
+    transition: background 0.3s var(--ease);
+  }
+  .guide__dots i.on { background: var(--amber); }
+  .guide__next {
+    padding: 5px 14px;
+    border: 1px solid rgba(217, 164, 65, 0.42);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--amber);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .guide__next:hover { background: rgba(217, 164, 65, 0.12); color: #f6e9c7; }
+  .guide__next:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  .hintbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 560px;
+    margin: 0 auto 6px;
+  }
+  .ask-hint {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--paper-faint);
+    opacity: 0.8;
+  }
+  .hintbar__acts {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 12px;
+  }
+  .tool {
+    padding: 1px 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--paper-faint);
+    transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .tool:hover { color: var(--amber); border-bottom-color: rgba(217, 164, 65, 0.4); }
+  .tool:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .tool--danger:hover,
+  .tool.is-arming { color: var(--blood); border-bottom-color: rgba(163, 69, 47, 0.55); }
+
+  .msg--wait {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--serif);
+    font-size: 13px;
+    color: var(--paper-faint);
+    letter-spacing: 0.06em;
+  }
+
+  .msg--wait i {
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--amber);
+    opacity: 0.3;
+    animation: waitPulse 1.4s var(--ease) infinite;
+  }
+  .msg--wait i:nth-child(2) { animation-delay: 0.18s; }
+  .msg--wait i:nth-child(3) { animation-delay: 0.36s; }
+
+  @keyframes waitPulse {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.9; }
+  }
+
+  .caret {
+    display: inline-block;
+    width: 6px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.12em;
+    background: rgba(232, 225, 206, 0.6);
+    animation: blink 1s steps(2, start) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---- 底部：选项 + 输入 ---- */
+  .chat__bottom {
+    flex: 0 0 auto;
+    padding: 10px clamp(16px, 2.2vw, 30px) calc(14px + env(safe-area-inset-bottom));
+    /* 消息往下滚到输入区时缓缓沉进墨色，不再用一条分割线切断 */
+    background: linear-gradient(180deg,
+      rgba(11, 12, 9, 0) 0%,
+      rgba(11, 12, 9, 0.55) 16%,
+      rgba(11, 12, 9, 0.92) 34%,
+      #0b0c09 48%);
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-width: 560px;
+    margin: 0 auto 10px;
+  }
+
+  /* 叙述还在落笔时先把这一轮的选项亮出来（禁用），让玩家知道下一步能做什么 */
+  .choices__hint {
+    max-width: 560px;
+    margin: 0 auto 6px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--amber-dim);
+  }
+  .choices__hint[hidden] { display: none; }
+  .choices.is-preview .choice { opacity: 0.62; }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(232, 225, 206, 0.025);
+    color: var(--paper-dim);
+    font-size: 13.5px;
+    text-align: left;
+    line-height: 1.5;
+    transition: background 0.28s var(--ease), border-color 0.28s var(--ease), color 0.28s var(--ease), transform 0.18s var(--ease);
+  }
+  .choice b {
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--amber-dim);
+  }
+  .choice:hover {
+    background: rgba(217, 164, 65, 0.09);
+    border-color: rgba(217, 164, 65, 0.4);
+    color: #f2e9d1;
+  }
+  .choice:hover b { color: var(--amber); }
+
+  /* 选项末尾的代价（-6体 / +8体 / 险） */
+  .choice .cost {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--paper-faint);
+    white-space: nowrap;
+  }
+  .choice:hover .cost { color: var(--amber-dim); }
+  .choice .cost small {
+    margin-left: 3px;
+    font-size: 9.5px;
+    color: var(--paper-faint);
+    opacity: 0.8;
+  }
+  /* 结算后 ≤15 标黄、≤0 标红：点之前就知道这一下会不会倒下 */
+  .choice .cost.is-danger,
+  .choice:hover .cost.is-danger { color: var(--amber); }
+  .choice .cost.is-fatal,
+  .choice:hover .cost.is-fatal { color: var(--blood); }
+  .choice .cost.is-danger small,
+  .choice .cost.is-fatal small { color: inherit; opacity: 0.95; }
+  .choice:active { transform: scale(0.994); }
+  .choice:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .choice:disabled { cursor: default; opacity: 0.5; }
+  /* 点下去的那一条留在原位标“已选择”，等结算回来再换下一组，避免“点了像没点” */
+  .choice.is-picked,
+  .choice.is-picked:disabled {
+    opacity: 1;
+    border-color: rgba(217, 164, 65, 0.55);
+    background: rgba(217, 164, 65, 0.11);
+    color: #f2e9d1;
+  }
+  .choice.is-picked b { color: var(--amber); }
+  .choice.is-picked::after {
+    content: "已选择";
+    flex: 0 0 auto;
+    margin-left: 8px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+  }
+
+  .composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(20, 21, 16, 0.8);
+    transition: border-color 0.3s var(--ease);
+  }
+  .composer:focus-within { border-color: rgba(217, 164, 65, 0.45); }
+
+  .composer input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 13.5px;
+    line-height: 1.6;
+    padding: 5px 0;
+  }
+  .composer input::placeholder { color: var(--paper-faint); }
+
+  .send {
+    flex: 0 0 auto;
+    width: 34px; height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #dfab48, #b1832b);
+    color: #1a1508;
+    transition: box-shadow 0.3s var(--ease), opacity 0.25s, transform 0.15s;
+  }
+  .send svg { width: 14px; height: 14px; }
+  .send:hover { box-shadow: 0 0 20px rgba(217, 164, 65, 0.4); }
+  .send:active { transform: scale(0.94); }
+  .send[disabled] { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+
+  /* ---- 画面：铺满，沉到底层 ---- */
+  .visual {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #070806;
+  }
+
+  .visual__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    opacity: 0;
+    transform: scale(1.05);
+    transition: opacity 1.6s var(--ease);
+    will-change: opacity, transform;
+  }
+
+  .visual__frame.is-active {
+    opacity: 1;
+    animation: drift 40s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    from { transform: scale(1.04) translate3d(0, 0, 0); }
+    to   { transform: scale(1.1) translate3d(-1.2%, -0.6%, 0); }
+  }
+
+  .visual__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(270deg, rgba(8, 9, 6, 0.6) 0%, rgba(8, 9, 6, 0.14) 32%, transparent 58%),
+      linear-gradient(0deg, rgba(6, 7, 5, 0.86) 0%, rgba(6, 7, 5, 0.18) 32%, transparent 56%),
+      radial-gradient(120% 100% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.5) 100%);
+    pointer-events: none;
+  }
+
+  /* 微光浮动：单个渐变层做慢速呼吸，开销极低 */
+  .visual__glow {
+    position: absolute;
+    inset: -10%;
+    pointer-events: none;
+    background: radial-gradient(38% 42% at 68% 62%, rgba(217, 164, 65, 0.14), transparent 70%);
+    mix-blend-mode: screen;
+    animation: glowBreath 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes glowBreath {
+    from { opacity: 0.25; transform: translate3d(0, 0, 0); }
+    to   { opacity: 0.7; transform: translate3d(-1.5%, -1%, 0); }
+  }
+
+  .visual__caption {
+    position: absolute;
+    right: clamp(20px, 3.4vw, 52px);
+    bottom: clamp(24px, 5vh, 56px);
+    max-width: 440px;
+    z-index: 2;
+    text-align: right;
+    transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  }
+
+  .visual__caption.is-out { opacity: 0; transform: translateY(8px); }
+
+  .visual__caption .no {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.42em;
+    color: var(--amber);
+    margin-bottom: 12px;
+    text-indent: 0.42em;
+  }
+
+  .visual__caption h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(24px, 3vw, 38px);
+    letter-spacing: 0.18em;
+    color: #f1e8d2;
+    text-shadow: 0 2px 26px rgba(0, 0, 0, 0.7);
+  }
+
+  .visual__caption p {
+    margin: 12px 0 0;
+    font-family: var(--serif);
+    font-size: 13.5px;
+    line-height: 1.9;
+    letter-spacing: 0.06em;
+    color: rgba(232, 225, 206, 0.72);
+  }
+
+  .visual__bar {
+    position: absolute;
+    left: calc(clamp(360px, 42%, 640px) + 30px);
+    right: clamp(20px, 3.4vw, 52px);
+    bottom: clamp(12px, 2.4vh, 26px);
+    height: 1px;
+    background: rgba(232, 225, 206, 0.14);
+    z-index: 2;
+  }
+
+  .visual__bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+    transition: width 1.2s var(--ease);
+  }
+
+  /* ============ 三、结局层 ============ */
+  .ending {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 32px;
+    text-align: center;
+    background:
+      radial-gradient(70% 60% at 50% 42%, rgba(24, 16, 12, 0.9), rgba(5, 6, 4, 0.97));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.2s var(--ease);
+  }
+
+  .ending.is-open { opacity: 1; visibility: visible; }
+
+  .ending__inner { max-width: 620px; }
+
+  .ending .tag {
+    font-family: var(--serif);
+    font-size: 11px;
+    letter-spacing: 0.6em;
+    color: var(--blood);
+    text-indent: 0.6em;
+    margin-bottom: 24px;
+  }
+
+  .ending h2 {
+    margin: 0 0 22px;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(30px, 5vw, 52px);
+    letter-spacing: 0.24em;
+    color: #f1e6cb;
+    text-indent: 0.24em;
+  }
+
+  .ending p {
+    margin: 0 auto 14px;
+    max-width: 30em;
+    font-family: var(--serif);
+    font-size: 15px;
+    line-height: 2.1;
+    color: #cfc6ae;
+    letter-spacing: 0.04em;
+  }
+
+  .ending .stat {
+    margin: 26px 0 34px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.9;
+    letter-spacing: 0.16em;
+    color: var(--paper-dim);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+  }
+
+  .ending .bgm-credit {
+    margin: -18px 0 28px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--paper-dim);
+    opacity: 0.78;
+  }
+
+  .ending__acts {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-ghost {
+    padding: 12px 26px;
+    border: 1px solid rgba(217, 164, 65, 0.42);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--amber);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .btn-ghost:hover { background: rgba(217, 164, 65, 0.14); color: #f6e9c7; }
+  .btn-ghost--dim { border-color: var(--line); color: var(--paper-faint); }
+  .btn-ghost--dim:hover { background: rgba(232, 225, 206, 0.06); color: var(--paper-dim); }
+
+  /* ---- 回合 / 违规 / 体力飘字 ---- */
+  .round {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-style: normal;
+    letter-spacing: 0.08em;
+    color: var(--paper-faint);
+    white-space: nowrap;
+  }
+
+  .hp { position: relative; }
+
+  .hp__num {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-style: normal;
+    color: var(--paper-faint);
+    font-variant-numeric: tabular-nums;
+    min-width: 22px;
+    text-align: right;
+  }
+
+  .warn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--paper-faint);
+  }
+
+  .warn i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(163, 69, 47, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(163, 69, 47, 0.45);
+    transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+
+  .warn i.on {
+    background: var(--blood);
+    box-shadow: 0 0 8px rgba(163, 69, 47, 0.6);
+  }
+
+  .bump {
+    position: absolute;
+    right: -4px;
+    top: -13px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--blood);
+    pointer-events: none;
+    animation: bumpUp 1.2s var(--ease) forwards;
+  }
+  .bump.is-up { color: #93ac6d; }
+
+  @keyframes bumpUp {
+    0%   { opacity: 0; transform: translateY(6px); }
+    25%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-10px); }
+  }
+
+  /* ---- 结局画面：每个结局一张图 ---- */
+  .ending { overflow: hidden; }
+
+  .ending__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.34;
+    filter: grayscale(0.35) brightness(0.72);
+    pointer-events: none;
+  }
+
+  .ending__inner { position: relative; z-index: 1; }
+
+  /* ---- 回看剧情：把已经走过的对话整段翻出来，不打断本局 ---- */
+  .journal {
+    position: fixed;
+    inset: 0;
+    z-index: 48;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(14px, 4vw, 40px);
+    background: rgba(5, 6, 4, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .journal[hidden] { display: none; }
+
+  .journal__panel {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 100%);
+    max-height: min(82dvh, 900px);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #0d0e0a;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+  }
+
+  .journal__head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .journal__head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.24em;
+    color: #efe5cc;
+  }
+  .journal__close {
+    padding: 5px 14px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: none;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--paper-faint);
+    transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .journal__close:hover { color: var(--amber); border-color: rgba(217, 164, 65, 0.42); }
+
+  .journal__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 22px clamp(16px, 3vw, 28px) 28px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(232, 225, 206, 0.18) transparent;
+  }
+  .journal__body .thread { max-width: none; }
+  .journal__empty {
+    margin: 60px 0;
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--paper-faint);
+  }
+
+  /* ============ 响应式 ============ */
+  @media (max-width: 980px) {
+    /* 窄屏把大头留给文字：日结卡、状态和选项是玩法本体，画面退到下方 40dvh */
+    .split { display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr 40dvh; }
+    .visual { position: relative; inset: auto; }
+    .chat { width: auto; height: auto; margin-left: 0; }
+    .chat::before { display: none; }
+
+    /* 手机是上下排：交界改在图片下沿 */
+    .visual__shade {
+      background:
+        linear-gradient(180deg,
+          rgba(11, 12, 9, 0) 54%,
+          rgba(11, 12, 9, 0.3) 74%,
+          rgba(11, 12, 9, 0.66) 88%,
+          #0b0c09 100%),
+        linear-gradient(90deg, rgba(8, 9, 6, 0.5) 0%, rgba(8, 9, 6, 0.1) 34%, transparent 62%),
+        linear-gradient(0deg, rgba(6, 7, 5, 0.7) 0%, rgba(6, 7, 5, 0.12) 34%, transparent 58%),
+        radial-gradient(120% 100% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.5) 100%);
+    }
+
+    .chat {
+      background:
+        linear-gradient(180deg, #0b0c09 0%, rgba(14, 15, 11, 0) 11%),
+        radial-gradient(120% 60% at 0% 0%, rgba(217, 164, 65, 0.05), transparent 55%),
+        linear-gradient(180deg, #0e0f0b 0%, #0b0c09 100%);
+    }
+    .visual__caption { bottom: 20px; left: 20px; }
+    .visual__caption h2 { font-size: 24px; }
+    .visual__caption p { display: none; }
+    .visual__bar { display: none; }
+    .act { display: none; }
+    .hero__content { right: 6vw; top: auto; bottom: calc(var(--bar) + 7vh); transform: none; text-align: left; }
+    .hero__content { animation-name: riseInMobile; }
+    .brand span { display: none; }
+  }
+
+  @keyframes riseInMobile {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 560px) {
+    :root { --bar: 3.2vh; }
+    .topbar { gap: 4px 10px; min-height: 52px; height: auto; justify-content: flex-end; padding: 4px 14px; }
+    .statusline { gap: 5px; }
+    .brand { display: none; }
+    .meters { gap: 8px; }
+    .food span, .warn span { display: none; }
+    .sound__vol { display: none; }
+    .hp__track { width: 44px; }
+    .chat__scroll { padding-top: 18px; }
+    .thread { gap: 18px; }
+    .msg--narr { font-size: 14.5px; }
+    .msg--line .txt { font-size: 15.5px; }
+    .split { grid-template-rows: 1fr 38dvh; }
+    .visual__caption .no { margin-bottom: 8px; }
+    .guide { padding: 9px 11px 10px; margin-bottom: 8px; }
+    .guide__title { font-size: 13px; }
+    .guide__text { font-size: 10.5px; line-height: 1.65; }
+    .ask-hint { display: none; }
+    .hintbar { justify-content: flex-end; }
+    .journal { padding: 0; align-items: stretch; }
+    .journal__panel { width: 100%; max-height: 100dvh; height: 100dvh; border: 0; border-radius: 0; }
+    .journal__body { padding-top: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 首页 / 入场 ============ -->
+<section class="hero is-live" id="hero" aria-label="开场">
+  <div class="hero__media">
+    <img id="heroImg" src="assets/home.webp" alt="黄昏的草地上，一名红军小战士背对镜头望向远行的队伍" fetchpriority="high" decoding="async" />
+  </div>
+  <div class="hero__vignette"></div>
+  <div class="hero__bars"></div>
+
+  <div class="hero__content">
+    <p class="kicker">Immersive Narrative · 1935</p>
+    <h1>星火长征路</h1>
+    <p class="sub">红小鬼的抉择</p>
+    <p class="quote">“那枚鱼钩，他一直别在旧军装的衣袋里。”<br />一次关于饥饿、沉默与牺牲的行走。</p>
+    <button class="enter" id="enterBtn" type="button">
+      <span>走进草地</span><i aria-hidden="true">→</i>
+    </button>
+    <p class="meta">建议佩戴耳机 · 七天七夜 · 随走随停</p>
+  </div>
+</section>
+
+<!-- ============ 对话页 ============ -->
+<div class="stage" id="stage" aria-hidden="true">
+  <header class="topbar">
+    <div class="brand">
+      <b>星火长征路</b>
+      <span>红小鬼的抉择</span>
+    </div>
+    <div class="act" id="actLabel">序 · 草甸子</div>
+    <div class="meters">
+      <em class="round" id="roundLabel">第 1 轮</em>
+      <div class="hp">
+        <span class="hp__label">体力</span>
+        <span class="hp__track"><i class="hp__fill" id="hpFill"></i></span>
+        <em class="hp__num" id="hpText">100</em>
+      </div>
+      <div class="food" aria-label="干粮">
+        <span>干粮</span>
+        <i class="on"></i><i class="on"></i><i class="on"></i>
+      </div>
+      <div class="food fish" aria-label="鱼获">
+        <span>鱼获</span>
+        <i></i><i></i><i></i>
+      </div>
+      <div class="warn" aria-label="违规">
+        <span>违规</span>
+        <i></i><i></i><i></i>
+      </div>
+      <div class="sound">
+        <button class="sound__btn" id="soundBtn" type="button" aria-label="背景音乐开关" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" />
+            <g class="wave" stroke="var(--blood)"><path d="M3 3l18 18" /></g>
+            <g class="wave" stroke="var(--blood)"><path d="M16 9l4 6" /></g>
+          </svg>
+        </button>
+        <input class="sound__vol" id="volRange" type="range" min="0" max="100" value="55" aria-label="背景音乐音量" />
+      </div>
+    </div>
+    <div class="statusline" id="statusLine">
+      <a class="backlink" href="home.html" aria-label="返回封面，当前进度会保留">← 封面</a>
+      <span class="statechips" id="stateChips" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <div class="split">
+    <!-- 左：对话 -->
+    <section class="chat" aria-label="对话">
+      <div class="chat__scroll" id="chatScroll">
+        <div class="thread" id="thread" aria-live="polite"></div>
+      </div>
+      <div class="chat__bottom">
+        <aside class="guide" id="guide" aria-labelledby="guideTitle" hidden>
+          <div class="guide__head">
+            <span class="guide__step" id="guideStep">玩法 · 1/3</span>
+            <button class="guide__skip" id="guideSkip" type="button">跳过</button>
+          </div>
+          <h2 class="guide__title" id="guideTitle">每一轮，选一个行动</h2>
+          <p class="guide__text" id="guideText">点下面的选项，或直接写一句话。两种都算行动，会往前走一段。</p>
+          <div class="guide__acts">
+            <span class="guide__dots" id="guideDots" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
+            <button class="guide__next" id="guideNext" type="button">下一步</button>
+          </div>
+        </aside>
+
+        <p class="choices__hint" id="choicesHint" hidden>这一轮还在落笔…点对话可跳过</p>
+        <div class="choices" id="choices"></div>
+
+        <div class="hintbar">
+          <p class="ask-hint">也可以直接问长征史实，不消耗回合、不推进剧情。</p>
+          <div class="hintbar__acts">
+            <button class="tool" id="journalBtn" type="button">回看剧情</button>
+            <button class="tool" id="guideBtn" type="button">玩法</button>
+            <button class="tool tool--danger" id="restartGameBtn" type="button">重新开始</button>
+          </div>
+        </div>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <label class="sr-only" for="say">你想说的话</label>
+          <input id="say" type="text" placeholder="你想说些什么……" maxlength="120" />
+          <button class="send" id="sendBtn" type="submit" aria-label="发送">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 右：视觉区 -->
+    <section class="visual" id="visual" aria-label="场景画面">
+      <img class="visual__frame is-active" id="sceneA" alt="" decoding="async" fetchpriority="high" />
+      <img class="visual__frame" id="sceneB" alt="" decoding="async" />
+
+      <div class="visual__glow"></div>
+      <div class="visual__shade"></div>
+
+      <div class="visual__caption" id="caption">
+        <span class="no" id="scNo">序</span>
+        <h2 id="scTitle">草甸子</h2>
+        <p id="scLine">泥水没过脚踝，雾从草根里漫上来。</p>
+      </div>
+      <div class="visual__bar"><i id="progressFill"></i></div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ 结局 ============ -->
+<div class="ending" id="ending" role="dialog" aria-modal="true" aria-labelledby="endingTitle">
+  <img class="ending__art" id="endingArt" alt="" aria-hidden="true" />
+  <div class="ending__inner">
+    <p class="tag" id="endingTag">终 幕</p>
+    <h2 id="endingTitle">金色的鱼钩</h2>
+    <div id="endingCopy">
+      <p>你活了下来，带着一枚鱼钩，和一句没说完的话。</p>
+    </div>
+    <p class="stat" id="endingStat"></p>
+    <p class="bgm-credit">BGM · Geoff Harvey / Purple Planet Music · CC BY 4.0</p>
+    <div class="ending__acts">
+      <button class="btn-ghost" id="restartBtn" type="button">重新走一遍</button>
+      <button class="btn-ghost" id="shareBtn" type="button">保存这一局</button>
+      <button class="btn-ghost btn-ghost--dim" id="homeBtn" type="button">回到开场</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 回看剧情 ============ -->
+<div class="journal" id="journal" role="dialog" aria-modal="true" aria-labelledby="journalTitle" hidden>
+  <div class="journal__panel">
+    <div class="journal__head">
+      <h2 id="journalTitle">回看剧情</h2>
+      <button class="journal__close" id="journalClose" type="button">关闭</button>
+    </div>
+    <div class="journal__body" id="journalBody"></div>
+  </div>
+</div>
+
+<div class="grain" aria-hidden="true"></div>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#0b0c09;color:#e8e1ce;z-index:99;">这个体验需要开启 JavaScript。</p></noscript>
+
+<!-- 轻量 GSAP：仅用于开场转场，已放本地（不依赖 CDN），加载失败自动走 CSS 降级 -->
+<script src="assets/gsap.min.js" defer></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var JUDGE = /[?&]judge=1(&|$)/.test(location.search);
+
+  var API = "/api/chat";
+  var K_CONV = "sxly.conv";
+  var K_USER = "sxly.user";
+  var K_VOL = "sxly.vol";
+  var K_GUIDE = "sxly.guide";
+
+  /* ---------------- 场景表 ----------------
+     轮次决定画面：key 对应 assets/scene-<key>.webp
+     focus 是这张图在竖版左栏里的裁切焦点，调构图只改这里
+  ----------------------------------------- */
+  var SCENES = [
+    { key: "marsh",    no: "第一幕", title: "进草地", line: "泥水没过脚踝，雾从草根里漫上来。",   focus: "44% 55%" },
+    { key: "ration",   no: "第二幕", title: "断粮",   line: "最后一把青稞面，刮进了锅里。",       focus: "50% 50%" },
+    { key: "fishhook", no: "第三幕", title: "弯钩",   line: "一根缝衣针，在暮色里弯成了钩。",     focus: "46% 52%" },
+    { key: "soup",     no: "第四幕", title: "鱼汤",   line: "汤很白，鱼一共就那么几条。",         focus: "48% 52%" },
+    { key: "rain",     no: "第五幕", title: "夜雨",   line: "雨点砸在草叶上，火灭了。",           focus: "50% 50%" },
+    { key: "sick",     no: "第六幕", title: "失联",   line: "前队的脚印，被水抹平了。",           focus: "45% 55%" },
+    { key: "farewell", no: "第七幕", title: "弥留",   line: "那只手很凉。",                       focus: "48% 50%" },
+    { key: "stars",    no: "终幕",   title: "出草地", line: "草变硬了，前面有烟。",               focus: "50% 55%" }
+  ];
+
+  /* 21 轮，每 3 轮一天；9 轮以后依次落入后四幕 */
+  var ROUND_SCENE = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 7];
+  var TOTAL_ROUNDS = ROUND_SCENE.length;
+  var DAYS = 7;
+
+  var ENDINGS = {
+    "作死":     { art: "ending-fail",     title: "不该出现的东西" },
+    "累死":     { art: "ending-tired",    title: "倒在半路" },
+    "牺牲":     { art: "ending-sacrifice", title: "留在草地" },
+    "走出草地": { art: "ending-out",      title: "金色的鱼钩" }
+  };
+
+  var OPENING = [
+    { k: "narr", t: "一九三五年八月，毛儿盖。明天一早进草地，指导员把三个病号交给了炊事班长。" },
+    { k: "line", who: "老班长", t: "小梁，就剩这三份青稞面。你拿主意，怎么分。" }
+  ];
+
+  var STARTERS = ["先问老班长怎么分", "把面留给两个病号", "自己那份先吃了"];
+
+  /* 首次进入的引导：三句话讲清“怎么玩、代价看哪、还能问什么” */
+  var GUIDE_STEPS = [
+    {
+      title: "每一轮，选一个行动",
+      text: "点下面的选项，或直接写一句话。两种都算行动，会往前走一段。"
+    },
+    {
+      title: "括号里的数字是真实代价",
+      text: "<b>-6体</b> 就是扣 6 点体力，后面的小箭头是结算后的体力；体力归零就倒下。"
+    },
+    {
+      title: "也可以先问一句",
+      text: "问长征史实不消耗回合；<b>回看剧情</b> 能翻已走过的路，<b>玩法</b> 随时再看这张说明。"
+    }
+  ];
+
+  /* ---------------- 状态 ---------------- */
+  var state = {
+    hp: 100,
+    food: 3,
+    fish: 0,
+    warn: 0,
+    lag: 0,
+    round: 1,
+    ending: "",
+    endingCopy: "",
+    conv: "",
+    scene: -1,
+    typing: false,
+    skip: false,
+    busy: false,
+    started: false,
+    runId: 0,
+    abort: null,
+    soundOn: true,
+    vol: 0.55
+  };
+
+  try { state.conv = localStorage.getItem(K_CONV) || ""; } catch (e) { /* 隐私模式 */ }
+
+  function userId() {
+    try {
+      var u = localStorage.getItem(K_USER);
+      if (!u) {
+        u = "web-" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(K_USER, u);
+      }
+      return u;
+    } catch (e) { return "web-guest"; }
+  }
+
+  var hero = $("#hero");
+  var stage = $("#stage");
+  var thread = $("#thread");
+  var chatScroll = $("#chatScroll");
+  var choicesEl = $("#choices");
+  var choicesHint = $("#choicesHint");
+  var stateChips = $("#stateChips");
+  var lastChoices = [];
+  var sayInput = $("#say");
+  var composer = $("#composer");
+  var sendBtn = $("#sendBtn");
+  var actLabel = $("#actLabel");
+  var hpFill = $("#hpFill");
+  var hpText = $("#hpText");
+  var foodDots = document.querySelectorAll(".food:not(.fish) i");
+  var fishDots = document.querySelectorAll(".fish i");
+  var warnDots = document.querySelectorAll(".warn i");
+  var roundLabel = $("#roundLabel");
+  var caption = $("#caption");
+  var scNo = $("#scNo");
+  var scTitle = $("#scTitle");
+  var scLine = $("#scLine");
+  var progressFill = $("#progressFill");
+  var endingEl = $("#ending");
+  var endingArt = $("#endingArt");
+  var endingTag = $("#endingTag");
+  var endingTitle = $("#endingTitle");
+  var endingCopy = $("#endingCopy");
+  var endingStat = $("#endingStat");
+  var frameA = $("#sceneA");
+  var frameB = $("#sceneB");
+  var guideEl = $("#guide");
+  var guideStepEl = $("#guideStep");
+  var guideTitleEl = $("#guideTitle");
+  var guideTextEl = $("#guideText");
+  var guideDotsEl = $("#guideDots");
+  var guideNextEl = $("#guideNext");
+  var guideSkipEl = $("#guideSkip");
+  var guideBtn = $("#guideBtn");
+  var journalEl = $("#journal");
+  var journalBody = $("#journalBody");
+  var journalBtn = $("#journalBtn");
+  var journalClose = $("#journalClose");
+  var shareBtn = $("#shareBtn");
+  var restartGameBtn = $("#restartGameBtn");
+
+  /* ---------------- 音频 ----------------
+     三条状态轨：
+       main  主线/行军        Dawn of the Prairie
+       sad   断粮/夜雨/失联    Temple of Hangzhou
+       end   走出草地          The Rice Fields
+     只用一个 Audio 元素：切换时淡出 → 换源 → 淡入，2G 机器上少一个解码器。
+  ----------------------------------------- */
+  var BGM_TRACKS = {
+    main: "assets/music/dawn-of-the-prairie.mp3",
+    sad: "assets/music/temple-of-hangzhou.mp3",
+    end: "assets/music/the-rice-fields.mp3"
+  };
+  var BGM_GAIN = 0.65;
+  var bgm = null;
+  var bgmKey = "main";
+  var fadeTimer = null;
+  var duckTimer = null;
+  var switchTimer = null;
+
+  function initAudio() {
+    if (bgm) return bgm;
+    bgm = new Audio();
+    bgm.src = BGM_TRACKS[bgmKey] || BGM_TRACKS.main;
+    bgm.loop = true;
+    bgm.preload = "none";
+    bgm.volume = 0;
+    return bgm;
+  }
+
+  function fadeTo(target, duration) {
+    if (!bgm) return;
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    var from = bgm.volume;
+    var steps = Math.max(1, Math.round(duration / 40));
+    var i = 0;
+    fadeTimer = setInterval(function () {
+      i += 1;
+      var v = from + (target - from) * (i / steps);
+      bgm.volume = Math.max(0, Math.min(1, v));
+      if (i >= steps) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+      }
+    }, 40);
+  }
+
+  function targetVol() {
+    return state.soundOn ? state.vol * BGM_GAIN : 0;
+  }
+
+  /* 当前该放哪条轨：结局 > 断粮/夜雨/掉队/第六天 > 主线 */
+  function moodKey() {
+    if (state.ending) return state.ending === "走出草地" ? "end" : "sad";
+    if (state.hp <= 35 || state.food <= 0 || state.lag >= 2 || dayOf(state.round) >= 6) return "sad";
+    return "main";
+  }
+
+  function switchTrack(key) {
+    if (!BGM_TRACKS[key] || key === bgmKey) return;
+    bgmKey = key;
+    document.body.setAttribute("data-bgm", bgmKey);
+    if (!bgm) return;
+    if (switchTimer) { clearTimeout(switchTimer); switchTimer = null; }
+    if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+    var next = BGM_TRACKS[key];
+    fadeTo(0, 450);
+    switchTimer = setTimeout(function () {
+      switchTimer = null;
+      if (!bgm) return;
+      bgm.src = next;
+      bgm.load();
+      if (!state.soundOn) { bgm.volume = 0; return; }
+      bgm.play().then(function () {
+        fadeTo(targetVol(), 1400);
+      }).catch(function () {
+        /* 浏览器拦截：等下一次点击/开关 */
+      });
+    }, 480);
+  }
+
+  function syncTrack() {
+    var key = moodKey();
+    if (key !== bgmKey) switchTrack(key);
+  }
+
+  function startAudio() {
+    bgmKey = moodKey();
+    document.body.setAttribute("data-bgm", bgmKey);
+    var a = initAudio();
+    if (!a.currentSrc || a.currentSrc.indexOf(BGM_TRACKS[bgmKey]) === -1) {
+      a.src = BGM_TRACKS[bgmKey];
+      a.load();
+    }
+    if (!state.soundOn) return;
+    a.play().then(function () {
+      fadeTo(targetVol(), 2600);
+    }).catch(function () {
+      /* 浏览器拦截自动播放：保留按钮，等用户手动开启 */
+    });
+  }
+
+  function duck() {
+    if (!bgm || !state.soundOn || bgm.paused) return;
+    if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+    fadeTo(Math.min(0.28, targetVol()), 700);
+    duckTimer = setTimeout(function () {
+      duckTimer = null;
+      fadeTo(targetVol(), 2400);
+    }, 900);
+  }
+
+  function setSound(on) {
+    state.soundOn = on;
+    var btn = $("#soundBtn");
+    btn.classList.toggle("is-off", !on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    if (!bgm) {
+      if (on) startAudio();
+      return;
+    }
+    if (on) {
+      if (!bgm.currentSrc || bgm.currentSrc.indexOf(BGM_TRACKS[bgmKey]) === -1) {
+        bgm.src = BGM_TRACKS[bgmKey];
+        bgm.load();
+      }
+      bgm.play().catch(function () {});
+      fadeTo(targetVol(), 900);
+    } else {
+      fadeTo(0, 500);
+      setTimeout(function () { if (!state.soundOn && bgm) bgm.pause(); }, 560);
+    }
+  }
+
+  $("#soundBtn").addEventListener("click", function () {
+    setSound(!state.soundOn);
+  });
+
+  $("#volRange").addEventListener("input", function (e) {
+    state.vol = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+    if (state.soundOn && bgm && !fadeTimer) bgm.volume = targetVol();
+    if (bgm) {
+      try { localStorage.setItem(K_VOL, String(state.vol)); } catch (err) { /* noop */ }
+    }
+  });
+
+  try {
+    var savedVol = localStorage.getItem(K_VOL);
+    if (savedVol !== null) {
+      state.vol = Math.max(0, Math.min(1, Number(savedVol)));
+      $("#volRange").value = String(Math.round(state.vol * 100));
+    }
+  } catch (e) { /* 隐私模式下忽略 */ }
+
+  document.addEventListener("visibilitychange", function () {
+    if (!bgm || !state.started) return;
+    if (document.hidden) {
+      if (!bgm.paused) { bgm.pause(); state._pausedByHide = true; }
+    } else if (state._pausedByHide && state.soundOn) {
+      state._pausedByHide = false;
+      bgm.play().catch(function () {});
+    }
+  });
+
+  /* ---------------- 轻量工具 ---------------- */
+  function wait(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function scrollChat() {
+    chatScroll.scrollTop = chatScroll.scrollHeight;
+  }
+
+
+
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+
+  function dayOf(round) {
+    if (round <= 1) return 0;
+    return Math.min(DAYS, Math.ceil((round - 1) / 3));
+  }
+
+  function updateHud(hp, food, warn, round, fish, lag) {
+    if (typeof hp === "number") state.hp = clamp(hp, 0, 100);
+    if (typeof food === "number") state.food = clamp(food, 0, 3);
+    if (typeof fish === "number") state.fish = clamp(fish, 0, 3);
+    if (typeof warn === "number") state.warn = clamp(warn, 0, 3);
+    if (typeof lag === "number") state.lag = clamp(lag, 0, 3);
+    if (typeof round === "number") state.round = clamp(round, 1, TOTAL_ROUNDS);
+
+    hpFill.style.width = state.hp + "%";
+    hpFill.classList.toggle("is-low", state.hp <= 35);
+    hpText.textContent = Math.round(state.hp);
+    foodDots.forEach(function (dot, i) { dot.classList.toggle("on", i < state.food); });
+    fishDots.forEach(function (dot, i) { dot.classList.toggle("on", i < state.fish); });
+    warnDots.forEach(function (dot, i) { dot.classList.toggle("on", i < state.warn); });
+
+    var day = dayOf(state.round);
+    roundLabel.textContent = day ? "第 " + day + " 天" : "出发前夜";
+    progressFill.style.width = Math.min(100, (state.round / TOTAL_ROUNDS) * 100) + "%";
+    renderStates();
+  }
+
+  /* 把“虚弱/断粮/掉队”写成会咬人的后果，而不是只留一个数字 */
+  function renderStates() {
+    var chips = [];
+    var day = dayOf(state.round);
+    chips.push({ cls: "day", text: day ? "第 " + day + "/7 天" : "出发前夜 · 共 7 天" });
+    if (JUDGE) chips.push({ cls: "judge", text: "评委模式 · 轨迹已展开" });
+    if (state.hp <= 35) chips.push({ cls: "weak", text: "虚弱 · 行动多耗 2 体" });
+    if (state.food <= 0) chips.push({ cls: "hunger", text: "断粮 · 每天掉体力" });
+    if (state.lag > 0) chips.push({ cls: "lag", text: "掉队 " + state.lag + "/3" });
+    if (state.fish > 0) chips.push({ cls: "fish", text: "有鱼 " + state.fish + " 条" });
+    if (state.warn > 0) chips.push({ cls: "warn", text: "违规 " + state.warn + "/3" });
+
+    stateChips.innerHTML = "";
+    chips.forEach(function (c) {
+      var el = document.createElement("span");
+      el.className = "state state--" + c.cls;
+      el.textContent = c.text;
+      stateChips.appendChild(el);
+    });
+  }
+
+  /* 体力变化时飘一个 -8 / +4，让玩家看见自己刚才那一下的代价 */
+  function bump(delta) {
+    if (!delta || REDUCED) return;
+    var tip = document.createElement("span");
+    tip.className = "bump" + (delta > 0 ? " is-up" : "");
+    tip.textContent = (delta > 0 ? "+" : "") + delta;
+    document.querySelector(".hp").appendChild(tip);
+    setTimeout(function () { if (tip.parentNode) tip.parentNode.removeChild(tip); }, 1200);
+  }
+
+  /* ---------------- 视觉区 ---------------- */
+  function setCaption(meta) {
+    caption.classList.add("is-out");
+    setTimeout(function () {
+      scNo.textContent = meta.no;
+      scTitle.textContent = meta.title;
+      scLine.textContent = meta.line;
+      caption.classList.remove("is-out");
+    }, REDUCED ? 0 : 240);
+  }
+
+  var frames = [frameA, frameB];
+  var activeFrame = 0;
+  var activeSrc = "";
+
+  function showArt(src, alt, focus, fallbackSrc, grade) {
+    // 同一张底图换幕时也要换天光，所以先落 filter，再判是否换图
+    frames.forEach(function (f) { f.style.filter = grade || ""; });
+    if (src === activeSrc) return;
+    activeSrc = src;
+
+    var next = frames[1 - activeFrame];
+    next.onerror = function () {
+      if (fallbackSrc && next.getAttribute("src") !== fallbackSrc) {
+        next.onerror = null;
+        next.src = fallbackSrc;
+      }
+    };
+    next.alt = alt || "";
+    next.style.objectPosition = focus || "50% 50%";
+
+    var swap = function () {
+      frames[activeFrame].classList.remove("is-active");
+      next.classList.add("is-active");
+      activeFrame = 1 - activeFrame;
+    };
+
+    if (next.getAttribute("src") === src && next.complete) {
+      swap();
+      return;
+    }
+    next.addEventListener("load", swap, { once: true });
+    next.src = src;
+  }
+
+  function setScene(index) {
+    var i = clamp(index, 0, SCENES.length - 1);
+    if (i === state.scene) return;
+    state.scene = i;
+    var meta = SCENES[i];
+    showArt("assets/" + (meta.art || "scene-" + meta.key) + ".webp", meta.title + "：" + meta.line, meta.focus, "assets/scene-marsh.webp", meta.grade);
+    setCaption(meta);
+    actLabel.textContent = meta.no + " · " + meta.title;
+  }
+
+  function sceneForRound(round) {
+    var idx = ROUND_SCENE[Math.min(round, ROUND_SCENE.length) - 1];
+    return typeof idx === "number" ? idx : SCENES.length - 1;
+  }
+
+  /* ---------------- 消息渲染 ---------------- */
+  function createMsg(kind) {
+    var el = document.createElement("div");
+    el.className = "msg msg--" + kind;
+    thread.appendChild(el);
+    scrollChat();
+    return el;
+  }
+
+  function addNarration(text) {
+    var el = createMsg("narr");
+    return { el: el, target: el, text: text };
+  }
+
+  function addLine(who, text, weak) {
+    var el = createMsg("line" + (weak ? " weak" : ""));
+    var label = document.createElement("span");
+    label.className = "who";
+    label.textContent = who;
+    var body = document.createElement("p");
+    body.className = "txt";
+    el.appendChild(label);
+    el.appendChild(body);
+    return { el: el, target: body, text: text };
+  }
+
+  function addYou(text) {
+    var el = createMsg("you");
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    el.appendChild(bubble);
+    scrollChat();
+  }
+
+  function addStatus(text) {
+    var el = createMsg("status");
+    el.textContent = text;
+    return { el: el, target: el, text: text };
+  }
+
+  /* 日结卡：把当天真实扣掉的东西摊开，不让数值悄悄变化 */
+  function addDayCard(report) {
+    if (!report || !report.items || !report.items.length) return null;
+    var el = createMsg("day");
+    var no = document.createElement("span");
+    no.className = "day__no";
+    no.textContent = report.title || "日结";
+    el.appendChild(no);
+
+    var rows = document.createElement("div");
+    rows.className = "day__rows";
+    report.items.forEach(function (item) {
+      var row = document.createElement("span");
+      row.className = "day__row" + (item.value > 0 ? " is-good" : "");
+      row.textContent = item.label;
+      var b = document.createElement("b");
+      b.textContent = (item.value > 0 ? "+" : "") + item.value;
+      row.appendChild(b);
+      rows.appendChild(row);
+    });
+    el.appendChild(rows);
+    scrollChat();
+    return el;
+  }
+
+  /* Agent 判定轨迹：路由 → 召回 → 工具结算 → 校验，默认折叠，评委需要时可展开 */
+  function addTrace(trace) {
+    if (!trace) return null;
+    var el = createMsg("trace");
+    var det = document.createElement("details");
+    if (JUDGE) det.open = true;
+    var sum = document.createElement("summary");
+    sum.textContent = "判定轨迹 · " + (trace.role || "Agent") + (trace.route ? " · " + trace.route : "");
+    det.appendChild(sum);
+
+    var body = document.createElement("div");
+    body.className = "trace__body";
+
+    function row(label, text, warn) {
+      if (!text) return;
+      var p = document.createElement("p");
+      p.className = "trace__row" + (warn ? " is-warn" : "");
+      var b = document.createElement("b");
+      b.textContent = label;
+      var span = document.createElement("span");
+      span.textContent = text;
+      p.appendChild(b);
+      p.appendChild(span);
+      body.appendChild(p);
+    }
+
+    if (trace.sources && trace.sources.length) row("召回", trace.sources.join("　"));
+    if (trace.router) {
+      row("路由", "LLM 兜底 → " + trace.router.category + (trace.router.reason ? "（" + trace.router.reason + "）" : ""));
+    }
+    if (trace.tool) {
+      var t = trace.tool;
+      var d = t.deltas || {};
+      var parts = [];
+      if (d.hp) parts.push("体力 " + (d.hp > 0 ? "+" : "") + d.hp);
+      if (d.food) parts.push("干粮 " + (d.food > 0 ? "+" : "") + d.food);
+      if (d.fish) parts.push("鱼获 " + (d.fish > 0 ? "+" : "") + d.fish);
+      if (d.warn) parts.push("违规 +" + d.warn);
+      if (d.lag) parts.push("掉队 +" + d.lag);
+      row("工具", t.name + " · " + (t.action || "") + (parts.length ? " · " + parts.join("　") : ""));
+      if (t.before && t.after) {
+        row(
+          "状态",
+          "体力 " + t.before.hp + "→" + t.after.hp +
+          "　干粮 " + t.before.food + "→" + t.after.food +
+          "　鱼获 " + t.before.fish + "→" + t.after.fish +
+          "　第 " + t.before.round + "→" + t.after.round + " 轮"
+        );
+      }
+      if (t.dayReport && t.dayReport.length) {
+        row("日结", t.dayReport.map(function (x) { return x.label + " " + x.value; }).join("　"));
+      }
+      if (t.notes && t.notes.length) row("提示", t.notes.join("；"));
+    }
+    if (trace.validation) {
+      row(
+        "校验",
+        trace.validation.ok
+          ? (trace.validation.repaired ? "重写后通过" : "通过")
+          : "发现问题：" + trace.validation.issues.join("；"),
+        !trace.validation.ok
+      );
+    }
+    if (trace.options && trace.options.length) {
+      row("选项", trace.options.map(function (o) { return o.label + "（" + o.tag + "）"; }).join("　"));
+    }
+    if (trace.note) row("说明", trace.note);
+
+    det.appendChild(body);
+    el.appendChild(det);
+    scrollChat();
+    return el;
+  }
+
+  async function typeInto(node) {
+    var el = node.target;
+    var text = node.text;
+
+    if (REDUCED || state.skip) {
+      el.textContent = text;
+      scrollChat();
+      return;
+    }
+
+    el.textContent = "";
+    var caret = document.createElement("span");
+    caret.className = "caret";
+    caret.setAttribute("aria-hidden", "true");
+    el.appendChild(caret);
+
+    var speed = text.length > 120 ? 16 : 24;
+    for (var i = 0; i < text.length; i++) {
+      if (state.skip) {
+        el.textContent = text;
+        break;
+      }
+      caret.insertAdjacentText("beforebegin", text.charAt(i));
+      if (i % 4 === 0) scrollChat();
+      await wait(i < 8 ? 42 : speed);
+    }
+
+    if (caret.parentNode) caret.parentNode.removeChild(caret);
+    el.textContent = text;
+    scrollChat();
+  }
+
+  async function playEntries(entries) {
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      var node;
+      if (e.k === "narr") node = addNarration(e.t);
+      else if (e.k === "line") node = addLine(e.who, e.t, e.weak);
+      else node = addStatus(e.t);
+      await typeInto(node);
+      if (!REDUCED && !state.skip) await wait(200);
+    }
+  }
+
+  function lockChoices(btn) {
+    var all = choicesEl.querySelectorAll(".choice");
+    for (var i = 0; i < all.length; i++) all[i].disabled = true;
+    if (btn) btn.classList.add("is-picked");
+    choicesEl.classList.add("is-locked");
+  }
+
+  function showChoicesHint(on) {
+    if (choicesHint) choicesHint.hidden = !on;
+  }
+
+  function setChoices(list, disabled) {
+    lastChoices = (list || []).slice();
+    choicesEl.innerHTML = "";
+    choicesEl.classList.remove("is-locked");
+    choicesEl.classList.toggle("is-preview", !!disabled);
+    lastChoices.forEach(function (text, i) {
+      var m = String(text).match(COST_RE);
+      var label = m ? String(text).replace(COST_RE, "").trim() : String(text);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice";
+      var num = document.createElement("b");
+      num.textContent = ("0" + (i + 1)).slice(-2);
+      var span = document.createElement("span");
+      span.textContent = label;
+      btn.appendChild(num);
+      btn.appendChild(span);
+
+      if (m) {
+        var costText = m[1].replace(/\s+/g, "");
+        var hpMatch = costText.match(/([+\-]?\d+)\s*体/);
+        var cost = document.createElement("em");
+        cost.className = "cost";
+
+        if (hpMatch) {
+          var after = clamp(state.hp + parseInt(hpMatch[1], 10), 0, 100);
+          cost.appendChild(document.createTextNode(costText));
+          var arrow = document.createElement("small");
+          arrow.textContent = "→" + after;
+          cost.appendChild(arrow);
+          if (after <= 0) cost.classList.add("is-fatal");
+          else if (after <= 15) cost.classList.add("is-danger");
+          btn.setAttribute("aria-label", label + "，代价 " + costText + "，结算后体力 " + after);
+        } else {
+          cost.textContent = costText;
+          cost.classList.add("is-danger");
+          btn.setAttribute("aria-label", label + "，代价 " + costText);
+        }
+        btn.appendChild(cost);
+      }
+
+      if (disabled) btn.disabled = true;
+      btn.addEventListener("click", function () {
+        if (state.busy) return;
+        lockChoices(btn);
+        sendTurn(label, { fromChoice: true });
+      });
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function showWait(text) {
+    var el = createMsg("wait");
+    el.innerHTML = "<span>" + text + "</span><i></i><i></i><i></i>";
+    return el;
+  }
+
+  function setBusy(on) {
+    state.busy = on;
+    sayInput.disabled = on;
+    sendBtn.disabled = on;
+  }
+
+  /* ---------------- 新手引导 ----------------
+     只在第一次进草地时出现，内联在选项上方：不弹模态、不遮画面。
+     看过一次后写 localStorage，之后只能从“玩法”按钮主动打开。
+  ----------------------------------------- */
+  var guideIndex = 0;
+
+  function guideSeen() {
+    try { return localStorage.getItem(K_GUIDE) === "1"; } catch (e) { return false; }
+  }
+
+  function renderGuide(i) {
+    guideIndex = Math.max(0, Math.min(GUIDE_STEPS.length - 1, i));
+    var step = GUIDE_STEPS[guideIndex];
+    guideStepEl.textContent = "玩法 · " + (guideIndex + 1) + "/" + GUIDE_STEPS.length;
+    guideTitleEl.textContent = step.title;
+    guideTextEl.innerHTML = step.text;
+    var dots = guideDotsEl.querySelectorAll("i");
+    for (var d = 0; d < dots.length; d++) dots[d].classList.toggle("on", d === guideIndex);
+    guideNextEl.textContent = guideIndex === GUIDE_STEPS.length - 1 ? "开始" : "下一步";
+  }
+
+  function openGuide() {
+    renderGuide(0);
+    guideEl.hidden = false;
+    guideEl.classList.remove("is-out");
+    scrollChat();
+  }
+
+  function closeGuide() {
+    try { localStorage.setItem(K_GUIDE, "1"); } catch (e) { /* 隐私模式，每次都提示 */ }
+    guideEl.classList.add("is-out");
+    setTimeout(function () {
+      guideEl.hidden = true;
+      guideEl.classList.remove("is-out");
+    }, REDUCED ? 0 : 280);
+  }
+
+  function maybeGuide() {
+    if (!guideSeen()) openGuide();
+  }
+
+  /* ---------------- 回看剧情 ----------------
+     直接克隆对话流：日结卡、判定轨迹、选项记录原样保留，
+     不另存一份文本，避免两处状态对不上。
+  ----------------------------------------- */
+  function openJournal() {
+    var clone = thread.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.removeAttribute("aria-live");
+    var waits = clone.querySelectorAll(".msg--wait");
+    for (var i = 0; i < waits.length; i++) waits[i].parentNode.removeChild(waits[i]);
+    var carets = clone.querySelectorAll(".caret");
+    for (var c = 0; c < carets.length; c++) carets[c].parentNode.removeChild(carets[c]);
+
+    journalBody.innerHTML = "";
+    if (!clone.childElementCount) {
+      var empty = document.createElement("p");
+      empty.className = "journal__empty";
+      empty.textContent = "还没有开始。走进草地之后，这里会记下每一轮。";
+      journalBody.appendChild(empty);
+    } else {
+      journalBody.appendChild(clone);
+    }
+    journalEl.hidden = false;
+    journalBody.scrollTop = 0;
+    journalClose.focus();
+  }
+
+  function closeJournal() {
+    if (journalEl.hidden) return;
+    journalEl.hidden = true;
+    journalBtn.focus();
+  }
+
+  /* ---------------- 解析 Dify 回复 ----------------
+     实际返回（判定内核 + 代码节点）：
+       旁白
+
+       正文
+
+       【体力】78/100　【干粮】0/3　【鱼获】2　【违规】0/3　【第 9 轮】
+
+       【参考行动】A（-6体）　｜　B（+8体）　｜　C（-3体）
+     结局时： 【结局·走出草地】 / 收束文案 / 【第 21 轮】 / （本局结束…）
+     旧格式（【警告】1/2、无鱼获、【结局】无类型）仍兼容。
+  ------------------------------------------------- */
+  /* 选项末尾的代价：±N体 / -1粮·+10体 / 险 / 终局 */
+  var COST_RE = /[（(]\s*((?:(?:[+\-]?\d+\s*(?:体|粮|鱼))|险|终局|满)(?:[·\s]+(?:(?:[+\-]?\d+\s*(?:体|粮|鱼))|满)){0,2})\s*[）)]\s*$/;
+
+  var ENDING_SIGNS = [
+    { kind: "作死",     re: /不该出现的东西|这个年代没有这种/ },
+    { kind: "累死",     re: /走不动了|再也站不起来/ },
+    { kind: "牺牲",     re: /留在草地|我留在这里|你们走吧/ },
+    { kind: "走出草地", re: /草变硬|炊烟|鱼钩举起来/ }
+  ];
+
+  function parseAnswer(raw) {
+    var out = {
+      narr: "",
+      body: "",
+      hp: null,
+      food: null,
+      fish: null,
+      warn: null,
+      lag: null,
+      round: null,
+      dayReport: null,
+      options: [],
+      ending: null,
+      endingKind: "",
+      copy: ""
+    };
+
+    var text = String(raw || "").replace(/\r/g, "");
+    var flow = [];
+    var isEnding = false;
+    var kind = "";
+    var endCopy = [];
+
+    text.split(/\n+/).forEach(function (line) {
+      var s = line.trim();
+      if (!s) return;
+
+      var mark = s.match(/^【结局(?:[·:：\s]\s*(.+?))?】\s*(.*)$/);
+      if (mark) {
+        isEnding = true;
+        kind = (mark[1] || "").trim();
+        if (mark[2]) endCopy.push(mark[2].trim());
+        return;
+      }
+      if (s.indexOf("（本局结束") === 0 || s.indexOf("【本局结束") === 0) return;
+
+      var dayMark = s.match(/^【日结】\s*(.+)$/);
+      if (dayMark) {
+        var segs = dayMark[1].split("　").map(function (x) { return x.trim(); }).filter(Boolean);
+        var title = segs.shift() || "日结";
+        var items = [];
+        segs.forEach(function (seg) {
+          var mm = seg.match(/^(.+?)\s+([+\-]?\d+)$/);
+          if (mm) items.push({ label: mm[1].trim(), value: parseInt(mm[2], 10) });
+        });
+        out.dayReport = { title: title, items: items };
+        return;
+      }
+
+      if (/^【体力】/.test(s)) {
+        var hp = s.match(/【体力】\s*(\d+)\s*\/\s*100/);
+        var food = s.match(/【干粮】\s*(\d+)\s*\/\s*3/);
+        var fish = s.match(/【鱼获】\s*(\d+)/);
+        var warn = s.match(/【(?:违规|警告)】\s*(\d+)/);
+        var lag = s.match(/【掉队】\s*(\d+)/);
+        var round = s.match(/【第\s*(\d+)\s*轮】/);
+        if (hp) out.hp = parseInt(hp[1], 10);
+        if (food) out.food = parseInt(food[1], 10);
+        if (fish) out.fish = parseInt(fish[1], 10);
+        if (warn) out.warn = parseInt(warn[1], 10);
+        if (lag) out.lag = parseInt(lag[1], 10);
+        if (round) out.round = parseInt(round[1], 10);
+        return;
+      }
+      if (/^【参考行动】/.test(s)) {
+        out.options = s.replace(/^【参考行动】\s*/, "").split(/[｜|]/).map(function (x) {
+          return x.trim();
+        }).filter(Boolean).slice(0, 3);
+        return;
+      }
+      var only = s.match(/^【第\s*(\d+)\s*轮】$/);
+      if (only) {
+        out.round = parseInt(only[1], 10);
+        return;
+      }
+
+      if (isEnding) endCopy.push(s);
+      else flow.push(s);
+    });
+
+    if (isEnding) {
+      out.endingKind = ENDINGS[kind] ? kind : "";
+      out.ending = out.endingKind;
+      if (!out.endingKind) {
+        out.ending = "牺牲";
+        for (var i = 0; i < ENDING_SIGNS.length; i++) {
+          if (ENDING_SIGNS[i].re.test(text)) { out.ending = ENDING_SIGNS[i].kind; break; }
+        }
+      }
+      out.copy = endCopy.join("\n");
+      return out;
+    }
+
+    out.narr = flow[0] || "";
+    out.body = flow.slice(1).join("\n");
+    return out;
+  }
+
+  /* ---------------- 调 Dify（SSE，走本地/自己的代理） ----------------
+     带 run + AbortController；同时兼容两种服务端：
+     - 引擎流式：meta（state/options）→ delta（正文）→ message_end（最终全文）
+     - Dify/demo：meta（trace）→ message（整段切块）→ message_end
+  ------------------------------------------------------------------ */
+  async function askDify(text, run, handlers) {
+    handlers = handlers || {};
+    var controller = new AbortController();
+    state.abort = controller;
+    var res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: text, conversation_id: state.conv, user: userId() }),
+      signal: controller.signal
+    });
+
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    if (!res.body || !res.body.getReader) {
+      var plain = await res.text();
+      if (run !== state.runId) return { answer: "", trace: null, stale: true };
+      return { answer: plain, trace: null };
+    }
+
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder("utf-8");
+    var carry = "";
+    var answer = "";
+    var trace = null;
+    var failure = null;
+    var streamed = false;
+    var metaState = null;
+    var metaOptions = null;
+    var metaDayReport = null;
+    var metaEnding = "";
+
+    while (true) {
+      var r = await reader.read();
+      if (r.done) break;
+      carry += decoder.decode(r.value, { stream: true });
+
+      var blocks = carry.split("\n\n");
+      carry = blocks.pop();
+
+      blocks.forEach(function (block) {
+        if (run !== state.runId) return;
+        block.split("\n").forEach(function (line) {
+          if (line.indexOf("data:") !== 0) return;
+          var payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") return;
+          var j;
+          try { j = JSON.parse(payload); } catch (e) { return; }
+          if (j.conversation_id) state.conv = j.conversation_id;
+
+          if (j.event === "meta") {
+            if (j.trace) trace = j.trace;
+            if (j.state) metaState = j.state;
+            if (j.options) metaOptions = j.options;
+            if (j.dayReport) metaDayReport = j.dayReport;
+            if (j.ending) metaEnding = j.ending;
+            if (j.state || j.options) streamed = true;
+            if (handlers.onMeta) handlers.onMeta(j);
+          }
+          if (j.event === "delta" && typeof j.text === "string") {
+            streamed = true;
+            answer += j.text;
+            if (handlers.onDelta) handlers.onDelta(j.text);
+          }
+          if (j.event === "message" && typeof j.answer === "string") {
+            answer += j.answer;
+          }
+          if (j.event === "message_end") {
+            if (typeof j.answer === "string") answer = j.answer;
+            if (j.state) metaState = j.state;
+            if (j.options) metaOptions = j.options;
+            if (j.dayReport) metaDayReport = j.dayReport;
+            if (j.trace) trace = j.trace;
+            if (j.ending) metaEnding = j.ending;
+            if (j.state || j.options) streamed = true;
+          }
+          if (j.event === "error") failure = (j.message || j.code || "工作流出错");
+        });
+      });
+    }
+
+    if (run !== state.runId) return { answer: "", trace: null, stale: true };
+    if (failure) throw new Error(failure);
+    if (!answer) throw new Error("没有拿到回复");
+    if (state.abort === controller) state.abort = null;
+    try { localStorage.setItem(K_CONV, state.conv); } catch (e) { /* noop */ }
+    return {
+      answer: answer,
+      trace: trace,
+      streamed: streamed,
+      state: metaState,
+      options: metaOptions,
+      dayReport: metaDayReport,
+      ending: metaEnding
+    };
+  }
+
+  /* ---------------- 一个回合 ---------------- */
+  async function sendTurn(text, opts) {
+    text = String(text || "").trim();
+    if (!text || state.busy) return;
+    opts = opts || {};
+
+    state.runId += 1;
+    var run = state.runId;
+
+    addYou(text);
+    // 点选项进来时保留这一组并把选中的那条标出来；输入框/重试则直接清空
+    if (!opts.fromChoice) {
+      choicesEl.innerHTML = "";
+      choicesEl.classList.remove("is-locked");
+    }
+    setBusy(true);
+    state.typing = true;
+    state.skip = false;
+    duck();
+
+    var waitEl = showWait("他动了动");
+    var before = { hp: state.hp, food: state.food, fish: state.fish, warn: state.warn, lag: state.lag, round: state.round };
+    var liveNode = null;
+    var metaState = null;
+    var metaOptions = null;
+    var metaDayReport = null;
+    var metaEnding = "";
+
+    function addMovedLine() {
+      // 只在数值真的变了的时候记一行，且写成增量，别每轮都刷一排同样的数字
+      var moved = [];
+      if (Math.round(state.hp) !== Math.round(before.hp)) moved.push("体力 " + Math.round(before.hp) + "→" + Math.round(state.hp));
+      if (state.food !== before.food) moved.push("干粮 " + before.food + "→" + state.food);
+      if (state.fish !== before.fish) moved.push("鱼获 " + before.fish + "→" + state.fish);
+      if (state.warn !== before.warn) moved.push("违规 " + before.warn + "→" + state.warn);
+      if (state.lag !== before.lag) moved.push("掉队 " + before.lag + "→" + state.lag);
+      if (moved.length) {
+        var day = dayOf(state.round);
+        addStatus((day ? "第 " + day + " 天" : "出发前夜") + "　·　" + moved.join("　·　"));
+      }
+    }
+
+    function handleMeta(meta) {
+      if (run !== state.runId) return;
+      // Dify/demo 的 meta 只有 trace；只有引擎流式才带 state/options
+      if (!meta || (!meta.state && !meta.options && !meta.ending)) return;
+      if (waitEl.parentNode) waitEl.remove();
+      metaState = meta.state || metaState;
+      metaOptions = meta.options || metaOptions;
+      metaDayReport = meta.dayReport || metaDayReport;
+      metaEnding = meta.ending || metaEnding;
+
+      if (meta.state) {
+        updateHud(meta.state.hp, meta.state.food, meta.state.warn, meta.state.round, meta.state.fish, meta.state.lag);
+        bump(Math.round(state.hp - before.hp));
+      }
+      if (!meta.ending) {
+        syncTrack();
+        setScene(sceneForRound(state.round));
+      }
+      if (meta.options && meta.options.length) {
+        setChoices(meta.options, true);
+        showChoicesHint(true);
+      }
+    }
+
+    function handleDelta(chunk) {
+      if (run !== state.runId) return;
+      if (state.skip) return;
+      if (!liveNode) {
+        liveNode = createMsg("narr");
+        liveNode.textContent = "";
+      }
+      liveNode.textContent += chunk;
+      scrollChat();
+    }
+
+    try {
+      var resp = await askDify(text, run, { onMeta: handleMeta, onDelta: handleDelta });
+      if (run !== state.runId) return;
+      if (waitEl.parentNode) waitEl.remove();
+
+      // 引擎流式：正文已经边收边显示，这里只补最终状态/日结/轨迹/选项
+      if (resp.streamed) {
+        if (resp.answer) {
+          if (!liveNode) liveNode = createMsg("narr");
+          liveNode.textContent = resp.answer;
+        }
+        if (resp.state) updateHud(resp.state.hp, resp.state.food, resp.state.warn, resp.state.round, resp.state.fish, resp.state.lag);
+        if (!resp.ending) { syncTrack(); setScene(sceneForRound(state.round)); }
+
+        var streamDay = resp.dayReport || metaDayReport;
+        var streamDayEl = streamDay ? addDayCard(streamDay) : null;
+        addMovedLine();
+        if (resp.trace) addTrace(resp.trace);
+
+        state.typing = false;
+        setBusy(false);
+        showChoicesHint(false);
+
+        if (resp.ending) {
+          showEnding(resp.ending, resp.answer);
+          return;
+        }
+
+        setChoices(resp.options || metaOptions || lastChoices);
+        if (streamDayEl && window.matchMedia("(max-width: 980px)").matches) {
+          requestAnimationFrame(function () {
+            streamDayEl.scrollIntoView({ block: "center", behavior: "auto" });
+          });
+        }
+        if (window.matchMedia("(min-width: 981px)").matches) sayInput.focus();
+        return;
+      }
+
+      var r = parseAnswer(resp.answer);
+
+      if (typeof r.hp === "number") bump(Math.round(r.hp - before.hp));
+      updateHud(r.hp, r.food, r.warn, r.round, r.fish, r.lag);
+      if (!r.ending) syncTrack();
+
+      if (!r.ending) setScene(sceneForRound(state.round));
+
+      // 先把这一轮的选项亮出来（禁用），文字可以继续落笔；玩家不用等打字机结束才知道下一步
+      if (!r.ending && r.options.length) {
+        setChoices(r.options, true);
+        showChoicesHint(true);
+      }
+
+      var entries = [];
+      if (r.narr) entries.push({ k: "narr", t: r.narr });
+      if (r.body) entries.push({ k: "narr", t: r.body });
+
+      await playEntries(entries);
+      if (run !== state.runId) return;
+
+      var dayEl = r.dayReport ? addDayCard(r.dayReport) : null;
+      addMovedLine();
+
+      if (resp.trace) addTrace(resp.trace);
+
+      state.typing = false;
+      setBusy(false);
+      showChoicesHint(false);
+
+      if (r.ending) {
+        showEnding(r.endingKind || r.ending, r.copy);
+        return;
+      }
+
+      setChoices(r.options);
+      if (dayEl && window.matchMedia("(max-width: 980px)").matches) {
+        requestAnimationFrame(function () {
+          dayEl.scrollIntoView({ block: "center", behavior: "auto" });
+        });
+      }
+      if (window.matchMedia("(min-width: 981px)").matches) sayInput.focus();
+    } catch (err) {
+      if (run !== state.runId) return;
+      waitEl.remove();
+      state.typing = false;
+      setBusy(false);
+      showChoicesHint(false);
+
+      // 已经收到 meta（结算已落账）时不要重试，否则会在服务端再结算一次
+      if (metaState) {
+        updateHud(metaState.hp, metaState.food, metaState.warn, metaState.round, metaState.fish, metaState.lag);
+        if (metaOptions && metaOptions.length) setChoices(metaOptions);
+        addStatus("叙述断了，但这一轮已经结算；接着往下走。");
+        return;
+      }
+
+      var note = addStatus("连接失败：" + err.message + "　（点这句重试）");
+      note.el.style.cursor = "pointer";
+      note.el.addEventListener("click", function () { sendTurn(text); }, { once: true });
+      setChoices(lastChoices.length ? lastChoices : STARTERS);
+    }
+  }
+
+  /* ---------------- 结局 ---------------- */
+  function showEnding(kind, copy) {
+    var conf = ENDINGS[kind] || ENDINGS["牺牲"];
+    state.ending = ENDINGS[kind] ? kind : "牺牲";
+    syncTrack();
+
+    endingTag.textContent = "终 幕";
+    endingTitle.textContent = conf.title;
+    endingCopy.innerHTML = "";
+
+    var lines = String(copy || "").split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!lines.length) lines = ["风从草尖上刮过去，没有人再喊你的名字。"];
+    state.endingCopy = lines.join("\n");
+    lines.forEach(function (line) {
+      var p = document.createElement("p");
+      p.textContent = line;
+      endingCopy.appendChild(p);
+    });
+
+    var day = dayOf(state.round);
+    endingStat.textContent = (day ? "你在草地上走到第 " + day + " 天" : "你还没走进草地") +
+      "　·　体力 " + Math.round(state.hp) + "/100" +
+      "　·　干粮 " + state.food + "/3" +
+      "　·　违规 " + state.warn + "/3" +
+      (state.lag ? "　·　掉队 " + state.lag + "/3" : "");
+
+    showArt("assets/" + conf.art + ".webp", conf.title, "50% 50%", "assets/scene-marsh.webp");
+
+    endingArt.onerror = function () {
+      endingArt.onerror = null;
+      endingArt.src = "assets/scene-marsh.webp";
+    };
+    endingArt.src = "assets/" + conf.art + ".webp";
+
+    endingEl.classList.add("is-open");
+    $("#restartBtn").focus();
+  }
+
+  /* ---------------- 结局分享卡 ----------------
+     1080×1440 竖版 PNG：结局、走到第几天、四格数值、一句收束。
+     触屏优先走系统分享面板，桌面直接下载。
+  ----------------------------------------- */
+  var shareBusy = false;
+
+  function wrapCanvas(ctx, text, maxWidth, maxLines) {
+    var out = [];
+    var line = "";
+    for (var i = 0; i < text.length; i++) {
+      var test = line + text.charAt(i);
+      if (ctx.measureText(test).width > maxWidth && line) {
+        out.push(line);
+        line = text.charAt(i);
+        if (maxLines && out.length === maxLines) {
+          out[maxLines - 1] = out[maxLines - 1].slice(0, -1) + "…";
+          return out;
+        }
+      } else {
+        line = test;
+      }
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
+  function downloadCard(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+
+  function saveCard() {
+    if (shareBusy) return;
+    var kind = state.ending || "牺牲";
+    var conf = ENDINGS[kind] || ENDINGS["牺牲"];
+    var W = 1080, H = 1440;
+    var canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    var x = canvas.getContext("2d");
+    if (!x) return;
+
+    var bg = x.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#15160f");
+    bg.addColorStop(0.55, "#0b0c09");
+    bg.addColorStop(1, "#070805");
+    x.fillStyle = bg;
+    x.fillRect(0, 0, W, H);
+
+    var glow = x.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.42, W * 0.72);
+    glow.addColorStop(0, "rgba(217,164,65,0.10)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = glow;
+    x.fillRect(0, 0, W, H);
+
+    x.strokeStyle = "rgba(232,225,206,0.14)";
+    x.lineWidth = 2;
+    x.strokeRect(48, 48, W - 96, H - 96);
+
+    x.textAlign = "left";
+    x.fillStyle = "#d9a441";
+    x.font = '26px "Songti SC", "STSong", "SimSun", serif';
+    x.fillText("星火长征路 · 红小鬼的抉择", 96, 152);
+
+    x.fillStyle = "rgba(232,225,206,0.42)";
+    x.font = '18px "SFMono-Regular", Consolas, monospace';
+    x.fillText("IMMERSIVE NARRATIVE · 1935", 96, 190);
+
+    x.strokeStyle = "rgba(217,164,65,0.32)";
+    x.lineWidth = 1;
+    x.beginPath();
+    x.moveTo(96, 236);
+    x.lineTo(W - 96, 236);
+    x.stroke();
+
+    x.fillStyle = kind === "走出草地" ? "#d9a441" : "#a3452f";
+    x.font = '22px "Songti SC", "STSong", "SimSun", serif';
+    x.fillText(kind + " · 终幕", 96, 312);
+
+    x.fillStyle = "#f1e6cb";
+    x.font = '600 88px "Songti SC", "STSong", "SimSun", serif';
+    x.fillText(conf.title, 92, 432);
+
+    var quote = String(state.endingCopy || "").split(/\n+/)[0] || "风从草尖上刮过去。";
+    x.fillStyle = "#cfc6ae";
+    x.font = '32px "Songti SC", "STSong", "SimSun", serif';
+    var quoteLines = wrapCanvas(x, quote, W - 192, 3);
+    for (var q = 0; q < quoteLines.length; q++) {
+      x.fillText(quoteLines[q], 96, 532 + q * 54);
+    }
+
+    x.strokeStyle = "rgba(232,225,206,0.14)";
+    x.beginPath();
+    x.moveTo(96, 748);
+    x.lineTo(W - 96, 748);
+    x.stroke();
+
+    var day = dayOf(state.round);
+    x.fillStyle = "rgba(217,164,65,0.85)";
+    x.font = '18px "SFMono-Regular", Consolas, monospace';
+    x.fillText("这一局", 96, 802);
+
+    x.fillStyle = "#e8e1ce";
+    x.font = '46px "Songti SC", "STSong", "SimSun", serif';
+    x.fillText((day ? "第 " + day + " 天" : "出发前夜") + " · 第 " + state.round + " 轮", 96, 870);
+
+    var stats = [
+      ["体力", Math.round(state.hp) + " / 100"],
+      ["干粮", state.food + " / 3"],
+      ["违规", state.warn + " / 3"],
+      ["掉队", state.lag + " / 3"]
+    ];
+    for (var s = 0; s < stats.length; s++) {
+      var sx = 96 + (s % 2) * 430;
+      var sy = 962 + Math.floor(s / 2) * 86;
+      x.fillStyle = "rgba(184,176,155,0.65)";
+      x.font = '18px "SFMono-Regular", Consolas, monospace';
+      x.fillText(stats[s][0], sx, sy);
+      x.fillStyle = "#e8e1ce";
+      x.font = '36px "Songti SC", "STSong", "SimSun", serif';
+      x.fillText(stats[s][1], sx + 90, sy + 2);
+    }
+
+    x.strokeStyle = "rgba(232,225,206,0.14)";
+    x.beginPath();
+    x.moveTo(96, 1168);
+    x.lineTo(W - 96, 1168);
+    x.stroke();
+
+    x.fillStyle = "rgba(232,225,206,0.55)";
+    x.font = '22px "Songti SC", "STSong", "SimSun", serif';
+    x.fillText("一九三五年八月 · 松潘草地", 96, 1224);
+
+    x.fillStyle = "rgba(232,225,206,0.35)";
+    x.font = '18px "SFMono-Regular", Consolas, monospace';
+    x.fillText("七天七夜 · 21 个抉择", 96, 1266);
+
+    x.textAlign = "right";
+    x.fillStyle = "rgba(217,164,65,0.8)";
+    x.font = '22px "Songti SC", "STSong", "SimSun", serif';
+    x.fillText("星火长征路", W - 96, 1326);
+    x.textAlign = "left";
+
+    shareBusy = true;
+    shareBtn.disabled = true;
+    shareBtn.textContent = "正在生成…";
+
+    canvas.toBlob(function (blob) {
+      shareBusy = false;
+      shareBtn.disabled = false;
+      shareBtn.textContent = "保存这一局";
+      if (!blob) return;
+
+      var name = "星火长征路-" + kind + ".png";
+      var file = null;
+      try { file = new File([blob], name, { type: "image/png" }); } catch (e) { /* 旧浏览器 */ }
+
+      // 手机优先系统分享；桌面（pointer: fine）直接下载，避免弹分享面板打断
+      if (file && window.matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "星火长征路 · " + conf.title }).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          downloadCard(blob, name);
+        });
+        return;
+      }
+      downloadCard(blob, name);
+    }, "image/png");
+  }
+
+  /* 中途重开：第一次点变成“确定重开？”，3.2 秒内再点一次才清空，避免误触 */
+  var restartArmed = false;
+  var restartArmTimer = null;
+
+  function resetRestartButton() {
+    restartArmed = false;
+    if (restartArmTimer) { clearTimeout(restartArmTimer); restartArmTimer = null; }
+    restartGameBtn.textContent = "重新开始";
+    restartGameBtn.classList.remove("is-arming");
+    restartGameBtn.setAttribute("aria-label", "重新开始本局");
+    restartGameBtn.removeAttribute("title");
+  }
+
+  function onRestartGame() {
+    if (!restartArmed) {
+      restartArmed = true;
+      restartGameBtn.textContent = "确定重开？";
+      restartGameBtn.classList.add("is-arming");
+      // 可访问名与可见文字保持一致；长解释放 title，避免读屏/自动化以为按钮换了功能
+      restartGameBtn.setAttribute("aria-label", "确定重开？");
+      restartGameBtn.title = "再点一次确认重新开始，当前进度会清空";
+      restartArmTimer = setTimeout(resetRestartButton, 5000);
+      return;
+    }
+    resetRestartButton();
+    restart();
+  }
+
+  function restart() {
+    resetRestartButton();
+    endingEl.classList.remove("is-open");
+    if (!journalEl.hidden) journalEl.hidden = true;
+    guideEl.hidden = true;
+    guideEl.classList.remove("is-out");
+    showChoicesHint(false);
+    if (state.abort) {
+      try { state.abort.abort(); } catch (e) { /* noop */ }
+      state.abort = null;
+    }
+    try { localStorage.removeItem(K_CONV); } catch (e) { /* noop */ }
+    state.conv = "";
+    state.runId += 1;
+    state.typing = false;
+    state.skip = false;
+    state.scene = -1;
+    state.hp = 100;
+    state.food = 3;
+    state.fish = 0;
+    state.warn = 0;
+    state.lag = 0;
+    state.round = 1;
+    state.ending = "";
+    state.endingCopy = "";
+    updateHud(100, 3, 0, 1, 0, 0);
+    syncTrack();
+    thread.innerHTML = "";
+    choicesEl.innerHTML = "";
+    lastChoices = [];
+    setBusy(false);
+    setScene(0);
+    intro();
+  }
+
+  async function intro() {
+    state.typing = true;
+    state.skip = false;
+    await playEntries(OPENING);
+    state.typing = false;
+    setChoices(STARTERS);
+    maybeGuide();
+    if (window.matchMedia("(min-width: 981px)").matches) sayInput.focus();
+  }
+
+  /* ---------------- 入场 ---------------- */
+  function enterStage() {
+    if (state.started) return;
+    state.started = true;
+
+    startAudio();
+    $("#enterBtn").disabled = true;
+
+    if (window.gsap && !REDUCED) {
+      window.gsap.to(hero, {
+        opacity: 0,
+        scale: 1.03,
+        filter: "blur(8px)",
+        duration: 1.1,
+        ease: "power2.inOut",
+        onComplete: revealStage
+      });
+    } else {
+      hero.classList.add("is-leaving");
+      setTimeout(revealStage, REDUCED ? 0 : 950);
+    }
+  }
+
+  async function restoreSession() {
+    if (!state.conv) return false;
+    try {
+      var res = await fetch("/api/state?conversation_id=" + encodeURIComponent(state.conv), { cache: "no-store" });
+      if (!res.ok) return false;
+      var data = await res.json();
+      if (!data || !data.state) return false;
+
+      // 上一局已经结束：清掉 conv，重新开一局
+      if (data.ended) {
+        try { localStorage.removeItem(K_CONV); } catch (e) { /* noop */ }
+        state.conv = "";
+        return false;
+      }
+
+      // 旧版对局没有存选项，恢复出来会“有状态、没按钮”；直接丢弃，回到开场
+      if (!data.options || !data.options.length) {
+        try { localStorage.removeItem(K_CONV); } catch (e) { /* noop */ }
+        state.conv = "";
+        return false;
+      }
+
+      updateHud(data.state.hp, data.state.food, data.state.warn, data.state.round, data.state.fish, data.state.lag);
+      syncTrack();
+      setScene(sceneForRound(state.round));
+
+      state.typing = true;
+      state.skip = false;
+      await typeInto(addNarration("你回到了草地。队伍还在往前走，脚下还是那片泥。"));
+      state.typing = false;
+
+      var opts = (data.options || []).map(function (o) {
+        return o.tag ? o.label + "（" + o.tag + "）" : o.label;
+      });
+      if (opts.length) setChoices(opts);
+      maybeGuide();
+      if (window.matchMedia("(min-width: 981px)").matches) sayInput.focus();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function revealStage() {
+    hero.setAttribute("aria-hidden", "true");
+    hero.style.pointerEvents = "none";
+    hero.style.visibility = "hidden";
+    stage.classList.add("is-live");
+    stage.setAttribute("aria-hidden", "false");
+
+    var restored = await restoreSession();
+    if (restored) return;
+
+    updateHud(100, 3, 0, 1, 0, 0);
+    setScene(0);
+    intro();
+  }
+
+  $("#enterBtn").addEventListener("click", enterStage);
+
+  /* ---- 从首页（home.html）点进来：跳过 story 自己的开场 ---- */
+  var DIRECT = document.documentElement.classList.contains("direct") ||
+               /\/home\.html$/.test(document.referrer || "");
+  if (DIRECT) {
+    document.documentElement.classList.add("direct");
+    var heroImg = document.getElementById("heroImg");
+    if (heroImg) heroImg.remove();      // 首页已经显示过这张图，别在内存里再留一份解码位图
+    state.started = true;
+    revealStage();
+    setTimeout(function () {
+      var first = SCENES[state.scene >= 0 ? state.scene : 0];
+      ["fishhook", "soup", "farewell", "stars"].forEach(function (k) {
+        var img = new Image();
+        img.decoding = "async";
+        img.src = "assets/scene-" + k + ".webp";
+      });
+      showArt(
+        "assets/" + (first.art || "scene-" + first.key) + ".webp",
+        first.title,
+        first.focus,
+        "assets/scene-marsh.webp",
+        first.grade
+      );
+    }, 1200);
+
+    // 浏览器不允许无手势播放：等玩家第一次点击/按键，再把 BGM 接上
+    var kick = function () {
+      window.removeEventListener("pointerdown", kick, true);
+      window.removeEventListener("keydown", kick, true);
+      startAudio();
+    };
+    window.addEventListener("pointerdown", kick, true);
+    window.addEventListener("keydown", kick, true);
+  }
+
+  /* ---------------- 交互绑定 ---------------- */
+  composer.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = sayInput.value.trim();
+    if (!text) return;
+    sayInput.value = "";
+    sendTurn(text);
+  });
+
+  chatScroll.addEventListener("click", function (e) {
+    if (e.target.closest(".choice") || e.target.closest(".composer")) return;
+    if (state.typing) state.skip = true;
+  });
+
+  /* 对话滚起来之后才让顶边淡出，否则第一条消息会被压灰 */
+  var chatPanel = $(".chat");
+  chatScroll.addEventListener("scroll", function () {
+    chatPanel.classList.toggle("is-scrolled", chatScroll.scrollTop > 6);
+  }, { passive: true });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && restartArmed) {
+      resetRestartButton();
+      return;
+    }
+    if (e.key === "Escape" && !journalEl.hidden) {
+      closeJournal();
+      return;
+    }
+    if (e.code === "Space" && state.typing && document.activeElement === document.body) {
+      e.preventDefault();
+      state.skip = true;
+    }
+  });
+
+  $("#restartBtn").addEventListener("click", restart);
+  $("#shareBtn").addEventListener("click", saveCard);
+  $("#homeBtn").addEventListener("click", function () {
+    location.href = "home.html";
+  });
+
+  guideNextEl.addEventListener("click", function () {
+    if (guideIndex >= GUIDE_STEPS.length - 1) closeGuide();
+    else renderGuide(guideIndex + 1);
+  });
+  guideSkipEl.addEventListener("click", closeGuide);
+  guideBtn.addEventListener("click", function () {
+    if (guideEl.hidden) openGuide();
+    else closeGuide();
+  });
+
+  journalBtn.addEventListener("click", openJournal);
+  journalClose.addEventListener("click", closeJournal);
+  journalEl.addEventListener("click", function (e) {
+    if (e.target === journalEl) closeJournal();
+  });
+  restartGameBtn.addEventListener("click", onRestartGame);
+
+  /* ---------------- 清理 ---------------- */
+  function cleanup() {
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+    if (switchTimer) { clearTimeout(switchTimer); switchTimer = null; }
+    if (bgm) {
+      try { bgm.pause(); bgm.src = ""; } catch (e) { /* noop */ }
+    }
+  }
+
+  window.addEventListener("pagehide", cleanup);
+
+  updateHud(100, 3, 0, 1, 0, 0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# 本地密钥与构建产物，不进仓库
+.env
+web/.env
+.deploy-key
+.deploy-key.pub
+deploy/xinghuo-web.tar.gz
+deploy/.stage/
+web/.engine-store.json
+.playwright-mcp/
+
+# 日志与临时文件
+*.log
+.DS_Store

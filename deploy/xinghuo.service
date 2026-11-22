@@ -1,0 +1,21 @@
+[Unit]
+Description=星火长征路 (Node)
+After=network.target
+
+[Service]
+Type=simple
+User=xinghuo
+WorkingDirectory=/opt/xinghuo/web
+EnvironmentFile=/etc/xinghuo.env
+# 2 核 2G：V8 堆压到 256M，给系统和 nginx 留余量；本服务常驻约 80M
+Environment=NODE_OPTIONS=--max-old-space-size=256
+ExecStart=/usr/bin/env node server.mjs
+Restart=always
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

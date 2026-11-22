@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0b0c09" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0c09'/%3E%3Cpath d='M16 6c2 5 6 6 6 11a6 6 0 1 1-12 0c0-5 4-6 6-11z' fill='%23d9a441'/%3E%3C/svg%3E" />
+<title>星火长征路 · BGM 候选试听</title>
+<style>
+  :root {
+    --ink: #0b0c09;
+    --paper: #e8e1ce;
+    --paper-dim: #b8b09b;
+    --paper-faint: #857e6b;
+    --amber: #d9a441;
+    --amber-dim: #8a6a2a;
+    --blood: #a3452f;
+    --sage: #7c8465;
+    --line: rgba(232, 225, 206, 0.12);
+    --line-soft: rgba(232, 225, 206, 0.07);
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+    --sans: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(80% 50% at 12% 0%, rgba(217, 164, 65, 0.08), transparent 60%),
+      radial-gradient(60% 45% at 92% 100%, rgba(124, 132, 101, 0.09), transparent 60%),
+      linear-gradient(180deg, #11120d 0%, var(--ink) 55%);
+    color: var(--paper);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { width: min(100% - 36px, 1040px); margin: 0 auto; padding: 26px 0 56px; }
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--line);
+  }
+  .back { font-size: 12px; letter-spacing: .12em; color: var(--paper-faint); text-decoration: none; }
+  .back:hover { color: var(--amber); }
+  .tag {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
+    color: var(--amber); border: 1px solid rgba(217,164,65,.35);
+    border-radius: 99px; padding: 5px 10px; white-space: nowrap;
+  }
+  .hero { padding: 46px 0 26px; }
+  .kicker { margin: 0 0 14px; font-family: var(--mono); font-size: 10px; letter-spacing: .26em; color: var(--amber-dim); }
+  h1 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(28px, 5vw, 44px); line-height: 1.25; color: #efe6d0; }
+  .lede { max-width: 44em; margin: 16px 0 0; font-size: 13px; line-height: 1.95; color: var(--paper-dim); }
+  .lede strong { color: var(--amber); font-weight: 500; }
+
+  .note {
+    margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--line);
+    border-left: 2px solid var(--amber-dim); border-radius: 4px;
+    font-size: 12px; line-height: 1.8; color: var(--paper-faint);
+    background: rgba(232,225,206,.02);
+  }
+  .note b { color: var(--paper-dim); font-weight: 400; }
+
+  h2 { margin: 40px 0 8px; font-family: var(--serif); font-weight: 500; font-size: 22px; color: #eee5cf; }
+  .sub { margin: 0 0 18px; font-size: 12px; line-height: 1.8; color: var(--paper-faint); }
+
+  .tracks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .track {
+    border: 1px solid var(--line); border-radius: 8px; padding: 15px 15px 13px;
+    background: linear-gradient(180deg, rgba(232,225,206,.035), rgba(232,225,206,.008));
+  }
+  .track__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .track__head h3 { margin: 0; font-family: var(--serif); font-size: 17px; font-weight: 500; color: #eadfc6; }
+  .track__dur { font-family: var(--mono); font-size: 10px; color: var(--amber-dim); white-space: nowrap; }
+  .track__meta { margin: 6px 0 10px; font-family: var(--mono); font-size: 9.5px; line-height: 1.7; letter-spacing: .04em; color: var(--paper-faint); }
+  .track__use { margin: 0 0 10px; font-size: 11.5px; line-height: 1.75; color: var(--paper-dim); }
+  .track__use b { color: var(--amber); font-weight: 400; }
+  audio { width: 100%; height: 32px; filter: invert(0.86) hue-rotate(180deg) saturate(0.55); opacity: .9; }
+  .track__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+  .track__license { font-family: var(--mono); font-size: 9px; color: var(--paper-faint); }
+  .track__download { font-size: 10px; color: var(--amber-dim); text-decoration: none; border-bottom: 1px solid rgba(217,164,65,.3); }
+  .track__download:hover { color: var(--amber); }
+
+  .sets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .set { border: 1px solid var(--line); border-radius: 8px; padding: 15px; background: rgba(232,225,206,.02); }
+  .set h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 16px; font-weight: 500; color: #eadfc6; }
+  .set p { margin: 0; font-size: 11.5px; line-height: 1.8; color: var(--paper-faint); }
+  .set b { color: var(--paper-dim); font-weight: 400; }
+  .set .pick { display: inline-block; margin-top: 10px; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: var(--amber); }
+
+  .external { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .ext { border: 1px dashed rgba(232,225,206,.16); border-radius: 8px; padding: 15px; }
+  .ext h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 16px; font-weight: 500; color: #eadfc6; }
+  .ext p { margin: 0 0 10px; font-size: 11.5px; line-height: 1.75; color: var(--paper-faint); }
+  .ext a { color: var(--amber); font-size: 11px; text-decoration: none; border-bottom: 1px solid rgba(217,164,65,.35); }
+  .ext a:hover { color: #f4e6c4; }
+
+  .credit { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 10.5px; line-height: 1.9; color: var(--paper-faint); }
+  .credit b { color: var(--paper-dim); font-weight: 400; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+    border: 1px solid rgba(217,164,65,.45); border-radius: 99px;
+    color: var(--amber); font-size: 12px; letter-spacing: .1em; text-decoration: none;
+    transition: background .25s var(--ease);
+  }
+  .btn:hover { background: rgba(217,164,65,.1); }
+  .btn.ghost { border-color: var(--line); color: var(--paper-faint); }
+
+  @media (max-width: 820px) {
+    .tracks, .sets, .external { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="home.html">← 回到封面</a>
+    <span class="tag">BGM CANDIDATES · 试听</span>
+  </header>
+
+  <section class="hero">
+    <p class="kicker">1935 · 松潘草地 · ORIGINAL SCORE CANDIDATES</p>
+    <h1>把风声压低一点，<br />让饥饿有声音。</h1>
+    <p class="lede">
+      这 6 首不是“听着好听”就选，而是按<strong>器乐/氛围、低动态、可循环、东方/暗色</strong>筛的。
+      都已转成统一响度（约 -20 LUFS），试听时音量一致；正式接入会再按幕做淡入淡出。
+    </p>
+    <p class="note">
+      <b>建议先听 1、2、4。</b> 1《Silk Road》和 2《Asian Atmosphere》是主线候选；4《Temple of Hangzhou》更静，适合弥留；
+      5《The Rice Fields》偏田园，适合出发前夜或休息，不适合断粮。<br />
+      <b>注意：</b>FMA 这几首的元数据没有统一标注人声；试听时留意有没有吟唱/人声，若有就告诉我，我换第 6 首或外部候选。
+    </p>
+  </section>
+
+  <h2>本地候选（已下载，可直接播）</h2>
+  <p class="sub">来源：Free Music Archive · Geoff Harvey / Purple Planet Music · CC BY 4.0。正式使用请在 README 或片尾署名。</p>
+
+  <div class="tracks">
+    <article class="track">
+      <div class="track__head"><h3>1. Silk Road</h3><span class="track__dur">2:35</span></div>
+      <p class="track__meta">丝路/东方氛围 · 中低动态 · 有行进感</p>
+      <p class="track__use"><b>推荐：</b>第 1—3 天行军、开场进草地。像一支队伍在雾里往北走。</p>
+      <audio controls preload="metadata" src="assets/music/silk-road.mp3"></audio>
+      <div class="track__foot"><span class="track__license">CC BY 4.0 · Geoff Harvey</span><a class="track__download" href="assets/music/silk-road.mp3" download>下载</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track__head"><h3>2. Asian Atmosphere</h3><span class="track__dur">1:25</span></div>
+      <p class="track__meta">东方 ambient · 稀疏 · 循环友好</p>
+      <p class="track__use"><b>推荐：</b>断粮、夜雨、低体力时的底噪。1:25 适合无缝循环，不抢文字。</p>
+      <audio controls preload="metadata" src="assets/music/asian-atmosphere.mp3"></audio>
+      <div class="track__foot"><span class="track__license">CC BY 4.0 · Geoff Harvey</span><a class="track__download" href="assets/music/asian-atmosphere.mp3" download>下载</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track__head"><h3>3. Dawn of the Prairie</h3><span class="track__dur">1:28</span></div>
+      <p class="track__meta">草原/黎明 · 收束感 · 短</p>
+      <p class="track__use"><b>推荐：</b>第 21 轮出草地、结局层。不要在中间段落用，会提前“亮”起来。</p>
+      <audio controls preload="metadata" src="assets/music/dawn-of-the-prairie.mp3"></audio>
+      <div class="track__foot"><span class="track__license">CC BY 4.0 · Geoff Harvey</span><a class="track__download" href="assets/music/dawn-of-the-prairie.mp3" download>下载</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track__head"><h3>4. Temple of Hangzhou</h3><span class="track__dur">2:06</span></div>
+      <p class="track__meta">寺庙/沉思 · 低动态 · 偏静</p>
+      <p class="track__use"><b>推荐：</b>第 19—20 轮弥留、老班长交鱼钩。比《Dawn》更收，适合压住情绪。</p>
+      <audio controls preload="metadata" src="assets/music/temple-of-hangzhou.mp3"></audio>
+      <div class="track__foot"><span class="track__license">CC BY 4.0 · Geoff Harvey</span><a class="track__download" href="assets/music/temple-of-hangzhou.mp3" download>下载</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track__head"><h3>5. The Rice Fields</h3><span class="track__dur">3:03</span></div>
+      <p class="track__meta">田园/东方 · 旋律性更强 · 偏暖</p>
+      <p class="track__use"><b>推荐：</b>出发前夜分粮、休息段。不适合断粮/牺牲，会显得太安稳。</p>
+      <audio controls preload="metadata" src="assets/music/the-rice-fields.mp3"></audio>
+      <div class="track__foot"><span class="track__license">CC BY 4.0 · Geoff Harvey</span><a class="track__download" href="assets/music/the-rice-fields.mp3" download>下载</a></div>
+    </article>
+
+    <article class="track">
+      <div class="track__head"><h3>6. Far Eastern Scenic Ambience</h3><span class="track__dur">1:35</span></div>
+      <p class="track__meta">远东场景 ambient · 雾气感 · 无明确节拍</p>
+      <p class="track__use"><b>推荐：</b>沼泽探路、雾夜行军。可作为第 2 首的备选，二者不要同时用。</p>
+      <audio controls preload="metadata" src="assets/music/far-eastern-scenic-ambience.mp3"></audio>
+      <div class="track__foot"><span class="track__license">CC BY 4.0 · Geoff Harvey</span><a class="track__download" href="assets/music/far-eastern-scenic-ambience.mp3" download>下载</a></div>
+    </article>
+  </div>
+
+  <h2>推荐搭配</h2>
+  <p class="sub">不是每首都用；一局 21 轮，3—4 个状态足够。切换点跟“天/体力/结局”走，不跟点击走。</p>
+  <div class="sets">
+    <div class="set">
+      <h3>A · 纪实东方（推荐）</h3>
+      <p><b>主线：</b>Silk Road<br /><b>断粮/夜雨：</b>Asian Atmosphere<br /><b>弥留：</b>Temple of Hangzhou<br /><b>出草地：</b>Dawn of the Prairie</p>
+      <span class="pick">最贴课文气质 · 4 轨</span>
+    </div>
+    <div class="set">
+      <h3>B · 暗色生存</h3>
+      <p><b>主线：</b>Asian Atmosphere<br /><b>饥饿/低压：</b>Far Eastern Scenic Ambience<br /><b>结局：</b>Temple of Hangzhou<br /><b>出草地：</b>Dawn of the Prairie</p>
+      <span class="pick">更冷、更省情绪 · 4 轨</span>
+    </div>
+    <div class="set">
+      <h3>C · 最简 2 轨</h3>
+      <p><b>全程：</b>Silk Road 循环<br /><b>结局：</b>Dawn of the Prairie<br /><br />只换一次，改动最小。</p>
+      <span class="pick">先上线再迭代 · 2 轨</span>
+    </div>
+  </div>
+
+  <h2>外部候选（需要你在浏览器里试听/下载）</h2>
+  <p class="sub">这几首更偏“悲伤弦乐/暗色 ambient”，但站点对自动下载有限制，先给直链和页面，你手动试听。</p>
+  <div class="external">
+    <div class="ext">
+      <h3>Heartbreaking</h3>
+      <p>Kevin MacLeod · 悲伤弦乐/钢琴，适合结局与牺牲。CC BY 4.0。</p>
+      <a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heartbreaking.mp3" target="_blank" rel="noopener">直接试听/下载 →</a>
+    </div>
+    <div class="ext">
+      <h3>Frozen Star</h3>
+      <p>Kevin MacLeod · 暗色 ambient，适合断粮/夜雨/低体力。CC BY 4.0。</p>
+      <a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Frozen%20Star.mp3" target="_blank" rel="noopener">直接试听/下载 →</a>
+    </div>
+    <div class="ext">
+      <h3>The Echoes</h3>
+      <p>Roman Senyk · 钢琴+弦乐，极简悲伤，1:58。Bensound 免费许可（需署名）。</p>
+      <a href="https://www.bensound.com/royalty-free-music/track/the-echoes-sad-piano-strings" target="_blank" rel="noopener">打开试听页 →</a>
+    </div>
+  </div>
+
+  <p class="credit">
+    <b>署名（CC BY 4.0）：</b>“Silk Road”“Asian Atmosphere”“Dawn of the Prairie”“Temple of Hangzhou”“The Rice Fields”“Far Eastern Scenic Ambience”
+    by Geoff Harvey / Purple Planet Music, via Free Music Archive, licensed under CC BY 4.0.
+    外部候选：Kevin MacLeod (incompetech.com), CC BY 4.0；Roman Senyk / Bensound, Bensound Free License.
+    比赛/公开展示时把这段放进 README 或片尾即可。
+  </p>
+
+  <div class="actions">
+    <a class="btn" href="home.html">回到封面</a>
+    <a class="btn ghost" href="story.html?from=home">先进游戏听现有 BGM</a>
+  </div>
+</div>
+</body>
+</html>
