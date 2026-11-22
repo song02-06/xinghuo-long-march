@@ -2368,7 +2368,7 @@
     journalBtn.focus();
   }
 
-  /* ---------------- 解析 Dify 回复 ----------------
+  /* ---------------- 解析服务端回复 ----------------
      实际返回（判定内核 + 代码节点）：
        旁白
 
@@ -2488,12 +2488,12 @@
     return out;
   }
 
-  /* ---------------- 调 Dify（SSE，走本地/自己的代理） ----------------
+  /* ---------------- 调 Agent 服务（SSE，走本地/自己的代理） ----------------
      带 run + AbortController；同时兼容两种服务端：
      - 引擎流式：meta（state/options）→ delta（正文）→ message_end（最终全文）
-     - Dify/demo：meta（trace）→ message（整段切块）→ message_end
+     - demo 模式：meta（trace）→ message（整段切块）→ message_end
   ------------------------------------------------------------------ */
-  async function askDify(text, run, handlers) {
+  async function askAgent(text, run, handlers) {
     handlers = handlers || {};
     var controller = new AbortController();
     state.abort = controller;
@@ -2632,7 +2632,7 @@
 
     function handleMeta(meta) {
       if (run !== state.runId) return;
-      // Dify/demo 的 meta 只有 trace；只有引擎流式才带 state/options
+      // demo 模式的 meta 只有 trace；只有引擎流式才带 state/options
       if (!meta || (!meta.state && !meta.options && !meta.ending)) return;
       if (waitEl.parentNode) waitEl.remove();
       metaState = meta.state || metaState;
@@ -2666,7 +2666,7 @@
     }
 
     try {
-      var resp = await askDify(text, run, { onMeta: handleMeta, onDelta: handleDelta });
+      var resp = await askAgent(text, run, { onMeta: handleMeta, onDelta: handleDelta });
       if (run !== state.runId) return;
       if (waitEl.parentNode) waitEl.remove();
 

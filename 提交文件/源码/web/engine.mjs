@@ -1,4 +1,4 @@
-// 本地推理引擎：关键词检索（替代 Dify RAG）+ 确定性规则结算 + DeepSeek 叙述
+// 本地推理引擎：关键词检索（经济索引 RAG）+ 确定性规则结算 + DeepSeek 叙述
 // 数值全部由 rules.mjs 先算完，模型只写旁白/正文/选项，所以刷新、重试、换模型都不会漂。
 import fs from "node:fs";
 import path from "node:path";
@@ -97,7 +97,7 @@ function loadKb(explicitDir) {
     if (!fs.existsSync(full)) continue;
     const text = fs.readFileSync(full, "utf8").replace(/\r/g, "");
 
-    // 与 Dify 的分段一致：按二级标题切
+    // 按二级标题切分知识块
     text.split(/\n(?=##\s)/).forEach((block) => {
       const body = block.trim();
       if (!body) return;
