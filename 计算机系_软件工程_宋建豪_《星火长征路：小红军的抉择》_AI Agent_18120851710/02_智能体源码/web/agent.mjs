@@ -72,7 +72,7 @@ export function buildRepairPrompt(issues) {
 只输出 JSON：{"旁白":"...","正文":"..."}`;
 }
 
-export const ROUTER_PROMPT = `你是《星火长征路》的动作路由器。把玩家的自由文本归到最合适的一类，只输出 JSON。
+export const ROUTER_PROMPT = `你是《星火长征路：小红军的抉择》的动作路由器。把玩家的自由文本归到最合适的一类，只输出 JSON。
 
 可选类别：
 march 赶路 / probe 探路 / carry 背人走 / fish 钓鱼 / forage 找吃的 / fire 生火 / care 照顾病号 / talk 说话 / rest 休息 / eat_food 吃干粮 / eat_fish 喝鱼汤 / share 把吃的让给别人 / negative 不肯走 / risky 拿出这个年代没有的东西 / sacrifice 选择留下。

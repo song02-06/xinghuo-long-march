@@ -391,7 +391,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`星火长征路前端已启动： http://localhost:${PORT}`);
+  console.log(`星火长征路：小红军的抉择前端已启动： http://localhost:${PORT}`);
   const label = {
     demo: "离线演示（无 Key，用内置六幕剧本）",
     engine: "本地引擎（DeepSeek 直连）"

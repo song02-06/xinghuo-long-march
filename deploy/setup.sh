@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 星火长征路 · 一键部署（Ubuntu / Debian）
+# 星火长征路：小红军的抉择 · 一键部署（Ubuntu / Debian）
 # 用法：sudo bash setup.sh /tmp/xinghuo-web.tar.gz
 set -euo pipefail
 
@@ -86,7 +86,7 @@ fi
 log "6/7 systemd"
 cat > "$UNIT" <<'EOF'
 [Unit]
-Description=星火长征路 (Node)
+Description=星火长征路：小红军的抉择 (Node)
 After=network.target
 
 [Service]

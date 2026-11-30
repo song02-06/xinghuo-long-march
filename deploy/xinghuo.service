@@ -1,5 +1,5 @@
 [Unit]
-Description=星火长征路 (Node)
+Description=星火长征路：小红军的抉择 (Node)
 After=network.target
 
 [Service]
