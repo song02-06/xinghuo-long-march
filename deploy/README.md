@@ -17,7 +17,7 @@
 
 目标：拿到一个别人能直接打开的链接，例如 `http://1.2.3.4/`。
 
-不用 Dify、不用数据库、不用构建，Node 进程内存约 80 MB（systemd 里把 V8 堆压到 256 MB）。模型走 `api.deepseek.com`（国内直连）。
+不用数据库、不用构建，Node 进程内存约 80 MB（systemd 里把 V8 堆压到 256 MB）。模型走 `api.deepseek.com`（国内直连）。
 
 ## 0. 先在本机打包（Windows）
 

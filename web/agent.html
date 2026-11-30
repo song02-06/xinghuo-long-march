@@ -395,7 +395,7 @@
         </div>
         <div class="step">
           <h3>叙述 + 校验</h3>
-          <p>剧情 GM 写旁白、正文；引擎流式模式下三条带真实代价的选项由 <code>rules.mjs</code> 保底（推进/关系/恢复），Dify 模式由 GM 写。一致性校验拦住数值泄漏和年代器物。</p>
+          <p>剧情 GM 写旁白、正文；三条带真实代价的选项由 <code>rules.mjs</code> 保底（推进/关系/恢复）。一致性校验拦住数值泄漏和年代器物。</p>
           <em>narrator + critic</em>
         </div>
       </div>
@@ -503,7 +503,7 @@
         <div class="tech-item"><b>03</b><div><h3>单模型多角色</h3><p>同一 DeepSeek 模型分饰 GM / 历史教员 / 校验；避免多模型部署成本。</p></div></div>
         <div class="tech-item"><b>04</b><div><h3>规则优先路由</h3><p>点击选项零额外模型调用；只有规则没看懂的自由文本才走一次轻量路由。</p></div></div>
         <div class="tech-item"><b>05</b><div><h3>会话记忆 + 刷新恢复</h3><p>状态写盘、`/api/state` 恢复 HUD 与选项；不用账号系统。</p></div></div>
-        <div class="tech-item"><b>06</b><div><h3>低配保护</h3><p>V8 堆 256 MB、同 IP 限流、模型 60 秒超时、Dify 熔断兜底。</p></div></div>
+        <div class="tech-item"><b>06</b><div><h3>低配保护</h3><p>V8 堆 256 MB、同 IP 限流、模型 60 秒超时、非流式重试兜底。</p></div></div>
         <div class="tech-item"><b>07</b><div><h3>两段式流式</h3><p>规则先发结算和选项，旁白/正文用 DeepSeek 流式 token 追加；首字 1—2 秒，选项不再等 JSON 闭合。</p></div></div>
       </div>
     </section>

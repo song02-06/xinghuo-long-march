@@ -19,15 +19,13 @@ try {
 } catch {}
 
 const PORT = Number(process.env.PORT || 8787);
-const DIFY_BASE = (process.env.DIFY_BASE || "https://api.dify.ai/v1").replace(/\/+$/, "");
-const DIFY_API_KEY = process.env.DIFY_API_KEY || "";
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || "";
 const FORCE_DEMO = process.env.DEMO === "1";
 
-// 优先级：本地引擎（DeepSeek）> Dify 云端 > 离线剧本
+// 配了 DeepSeek Key 走本地引擎，否则退回内置剧本演示
 const ENGINE = !FORCE_DEMO && !!DEEPSEEK_API_KEY;
-const DEMO = FORCE_DEMO || (!ENGINE && !DIFY_API_KEY);
-const MODE = DEMO ? "demo" : ENGINE ? "engine" : "dify";
+const DEMO = !ENGINE;
+const MODE = DEMO ? "demo" : "engine";
 const engine = ENGINE ? createEngine({ apiKey: DEEPSEEK_API_KEY }) : null;
 
 // 公网演示用的简易限流：同一 IP 每小时最多 RATE_LIMIT 次（0 = 不限）
@@ -48,7 +46,6 @@ setInterval(() => {
   const now = Date.now();
   for (const [ip, rec] of rateMap) if (now > rec.reset) rateMap.delete(ip);
 }, 10 * 60 * 1000).unref();
-const DIFY_TIMEOUT_MS = Number(process.env.DIFY_TIMEOUT_MS || 180000);
 
 const indexPath = path.join(__dirname, "index.html");
 const storyPath = path.join(__dirname, "story.html");
@@ -148,39 +145,6 @@ const DEMO_TRACE = {
   note: "没有 API Key 时的界面演示，数值不代表真实结算",
   model: "demo"
 };
-
-// ---- Dify 健康度 + 熔断 ----
-let difyFailStreak = 0;          // 连续失败次数
-let difyCooldownUntil = 0;       // 被熔断后，到这个时间戳之前都返回友好提示
-const DIFY_FAIL_THRESHOLD = 3;   // 连续失败几次后熔断
-const DIFY_COOLDOWN_MS = 45000;  // 熔断冷却 45 秒
-
-function difyAvailable() {
-  if (DEMO) return false;
-  if (Date.now() < difyCooldownUntil) return false;
-  return true;
-}
-
-function markDifyFail() {
-  difyFailStreak += 1;
-  if (difyFailStreak >= DIFY_FAIL_THRESHOLD) {
-    difyCooldownUntil = Date.now() + DIFY_COOLDOWN_MS;
-    console.log(`[dify] 熔断！连续失败 ${difyFailStreak} 次，${DIFY_COOLDOWN_MS/1000}s 内返回友好提示`);
-  }
-}
-function markDifyOk() {
-  difyFailStreak = 0;
-}
-
-// Dify 不可用时，返回 SSE 格式的友好提示（不是 demo 剧本，不跳剧情）
-function runWarmDown(res) {
-  const remain = Math.max(0, Math.ceil((difyCooldownUntil - Date.now()) / 1000));
-  const text = `\u2026网络不太稳，老班长的话还没传过来\u2026（${remain}秒后自动重试）`;
-  sseHead(res);
-  res.write(`data: ${JSON.stringify({ event: "message", answer: text, conversation_id: "" })}\n\n`);
-  res.write(`data: ${JSON.stringify({ event: "message_end", conversation_id: "" })}\n\n`);
-  res.end();
-}
 
 function sseHead(res) {
   res.writeHead(200, {
@@ -365,7 +329,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // ===== 本地引擎：关键词检索 + DeepSeek + 结算（不经过 Dify）=====
+    // ===== 本地引擎：关键词检索 + DeepSeek + 结算 =====
     if (ENGINE) {
       let opened = false;
       const ensureSse = () => {
@@ -420,92 +384,6 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // ===== 接了 Dify，熔断中 → 友好提示（不跳剧情）=====
-    if (!difyAvailable()) {
-      const cdLeft = Math.ceil((difyCooldownUntil - Date.now()) / 1000);
-      console.log(`[chat] → 熔断中，友好提示（剩 ${cdLeft}s）`);
-      runWarmDown(res);
-      return;
-    }
-
-    try {
-      console.log(`[chat] query="${(body.query||"").slice(0,40)}" conv="${(body.conversation_id||"").slice(0,12)}..."`);
-
-      async function askDify(convId) {
-        const controller = new AbortController();
-        const t = setTimeout(() => controller.abort(), DIFY_TIMEOUT_MS);
-        try {
-          return await fetch(`${DIFY_BASE}/chat-messages`, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${DIFY_API_KEY}`,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              inputs: {},
-              query: body.query,
-              response_mode: "streaming",
-              conversation_id: convId || "",
-              user: body.user || "web-visitor"
-            }),
-            signal: controller.signal
-          });
-        } finally { clearTimeout(t); }
-      }
-
-      let upstream;
-      try {
-        upstream = await askDify(body.conversation_id || "");
-      } catch (netErr) {
-        markDifyFail();
-        console.log(`[chat] Dify 网络错误 → 友好提示: ${netErr.message}`);
-        runWarmDown(res);
-        return;
-      }
-
-      // conv 问题（404 不存在 / 400 格式不对）→ 清空重试一次
-      if (!upstream.ok) {
-        const text = await upstream.text().catch(() => "");
-        const convErr = text.indexOf("Conversation Not Exists") !== -1
-          || text.indexOf("must be a valid UUID") !== -1
-          || text.indexOf("invalid_param") !== -1;
-        if (convErr && body.conversation_id) {
-          console.log(`[chat] conv 无效（${upstream.status}），重开`);
-          upstream = await askDify("");
-        }
-      }
-
-      // 还是不行 → 记失败 + 友好提示
-      if (!upstream.ok || !upstream.body) {
-        const text = await upstream.text().catch(() => "");
-        markDifyFail();
-        console.log(`[chat] Dify ${upstream.status} → 友好提示: ${text.slice(0,150)}`);
-        runWarmDown(res);
-        return;
-      }
-
-      markDifyOk();
-      sseHead(res);
-      let nChunks = 0;
-      const reader = upstream.body.getReader();
-      const pump = async () => {
-        const { done, value } = await reader.read();
-        if (done) {
-          console.log(`[chat] ✓ Dify 流式完成，${nChunks} chunks`);
-          res.end();
-          return;
-        }
-        nChunks++;
-        res.write(value);
-        await pump();
-      };
-      await pump();
-    } catch (err) {
-      markDifyFail();
-      console.error(`[chat] catch → 友好提示:`, err.message);
-      runWarmDown(res);
-    }
-    return;
   }
 
   res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
@@ -516,8 +394,7 @@ server.listen(PORT, () => {
   console.log(`星火长征路前端已启动： http://localhost:${PORT}`);
   const label = {
     demo: "离线演示（无 Key，用内置六幕剧本）",
-    engine: "本地引擎（DeepSeek 直连，免 Dify）",
-    dify: "接入 Dify 云端"
+    engine: "本地引擎（DeepSeek 直连）"
   }[MODE];
   console.log(`模式： ${label}`);
   if (engine) {
