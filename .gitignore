@@ -8,6 +8,19 @@ deploy/.stage/
 web/.engine-store.json
 .playwright-mcp/
 
+# 本地素材（原始高码率音频、演示成片），不进仓库
+.music-candidates/
+演示视频/
+
+# 临时目录
+.pip-tmp/
+generated-images/
+
 # 日志与临时文件
 *.log
 .DS_Store
+
+# 提交包：文档与源码入库，媒体大件留本地（与 web/assets、演示视频重复）
+计算机系_软件工程_宋建豪_《星火长征路：红小鬼的抉择》_AI Agent_18120851710/**/*.mp4
+计算机系_软件工程_宋建豪_《星火长征路：红小鬼的抉择》_AI Agent_18120851710/**/*.mp3
+计算机系_软件工程_宋建豪_《星火长征路：红小鬼的抉择》_AI Agent_18120851710/**/*.webp
