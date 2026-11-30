@@ -22,7 +22,7 @@ const PORT = Number(process.env.PORT || 8787);
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || "";
 const FORCE_DEMO = process.env.DEMO === "1";
 
-// 两种模式：配了 DeepSeek Key 走本地引擎，否则走离线剧本演示
+// 配了 DeepSeek Key 走本地引擎，否则退回内置剧本演示
 const ENGINE = !FORCE_DEMO && !!DEEPSEEK_API_KEY;
 const DEMO = !ENGINE;
 const MODE = DEMO ? "demo" : "engine";
@@ -329,7 +329,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // ===== 本地引擎：经济索引检索 + DeepSeek + 确定性结算 =====
+    // ===== 本地引擎：关键词检索 + DeepSeek + 结算 =====
     if (ENGINE) {
       let opened = false;
       const ensureSse = () => {
